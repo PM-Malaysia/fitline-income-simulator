@@ -243,6 +243,11 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
 .tour .tip h4{margin:4px 0 6px;font-size:16px;font-weight:900}
 .tour .tip p{margin:0;font-size:13px;color:#43536d;line-height:1.5}
 .tour .tip .acts{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.tour .khead{display:flex;justify-content:space-between;align-items:center}
+.tour .tmin{display:none;border:0;background:var(--accent-soft);color:var(--accent);border-radius:8px;font-weight:900;font-size:14px;padding:2px 10px}
+.tour .tpill{display:none;position:fixed;right:12px;bottom:84px;pointer-events:auto;border:0;background:var(--accent);color:#fff;font-weight:900;font-size:13px;padding:9px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(47,111,214,.35)}
+.tour.mini .spot,.tour.mini .tip{display:none}
+.tour.mini .tpill{display:block}
 .tour .tip .try{font-size:11.5px;color:var(--muted);margin-top:8px}
 .tour .dots{display:flex;gap:4px}
 .tour .dots i{width:7px;height:7px;border-radius:50%;background:#d3def0}
@@ -289,6 +294,7 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
   .trunc{bottom:52px;left:8px;right:8px;font-size:11px}
   .modal .box{width:94%}
   .tour .tip{width:auto}
+  .tour .tmin{display:inline-block}
 }
 </style>
 </head>
@@ -297,7 +303,7 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
   <header class="topbar">
     <button class="btn backbtn" id="backBtn" aria-label="Back">‹ Back</button>
     <div class="brand">FitLine <span>Income Simulator</span></div>
-    <div class="badge" id="versionBadge">v1.25 · 16 Dec 2026</div>
+    <div class="badge" id="versionBadge">v1.26 · 16 Dec 2026</div>
     <div class="spacer"></div>
     <button class="btn" id="tourBtn">▶ <span class="tl">Take the tour</span><span class="ts">Tour</span></button>
   </header>
@@ -421,11 +427,12 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
 </div>
 <div class="tour" id="tour">
   <div class="spot" id="tourSpot"></div>
+  <button class="tpill" id="tourPill" aria-label="Show the tour">Tour <span id="tourPillN"></span> ▴</button>
   <div class="tip" id="tourTip">
-    <div class="k" id="tourK"></div>
+    <div class="khead"><div class="k" id="tourK"></div><button class="tmin" id="tourMin" aria-label="Shrink the tour box" title="Shrink">▾</button></div>
     <h4 id="tourTitle"></h4>
     <p id="tourText"></p>
-    <p class="try">You can try it while the tour is open.</p>
+    <p class="try">You can try it while the tour is open. Scroll or tap the page to shrink this box.</p>
     <div class="acts"><div class="dots" id="tourDots"></div><div style="display:flex;gap:6px"><button class="btn ghost" id="tourSkip">Skip</button><button class="btn" id="tourBack">Back</button><button class="btn primary" id="tourNext">Next</button></div></div>
   </div>
 </div>
@@ -1320,7 +1327,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
   ];
   var tourI = 0;
   function tourShow(i) {
-    tourI = i; var s = TOUR[i], spot = $('tourSpot'), tip = $('tourTip');
+    tourI = i; var s = TOUR[i], spot = $('tourSpot'), tip = $('tourTip'); $('tour').classList.remove('mini'); $('tourPillN').textContent = (i + 1) + '/' + TOUR.length;
     $('tourK').textContent = s.k + ' of ' + TOUR.length; $('tourTitle').textContent = s.t; $('tourText').textContent = s.p;
     $('tourDots').innerHTML = TOUR.map(function (_, j) { return '<i' + (j === i ? ' class="on"' : '') + '></i>'; }).join('');
     $('tourBack').style.visibility = i ? 'visible' : 'hidden';
@@ -1354,12 +1361,24 @@ if (typeof module !== 'undefined') module.exports = Engine;
     tip.style.left = Math.max(12, Math.min(vw - 332, tx)) + 'px';
     tip.style.top = Math.max(12, Math.min(vh - 230, ty)) + 'px';
   }
-  function tourOpen() { $('tour').classList.add('open'); tourShow(0); }
-  function tourClose() { $('tour').classList.remove('open'); if (isMobile()) { setView('setup', 'silent'); S.viewStack = []; backState(); } try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
+  function tourMini(on) { $('tour').classList.toggle('mini', !!on); $('tourPillN').textContent = (tourI + 1) + '/' + TOUR.length; if (!on) tourPlace(); }
+  function tourOpen() { $('tour').classList.add('open'); tourMini(false); tourShow(0); }
+  function tourClose() { $('tour').classList.remove('open', 'mini'); if (isMobile()) { setView('setup', 'silent'); S.viewStack = []; backState(); } try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
   $('tourBtn').addEventListener('click', tourOpen);
   $('tourSkip').addEventListener('click', tourClose);
   $('tourBack').addEventListener('click', function () { tourShow(Math.max(0, tourI - 1)); });
   $('tourNext').addEventListener('click', function () { if (tourI >= TOUR.length - 1) tourClose(); else tourShow(tourI + 1); });
+  $('tourMin').addEventListener('click', function () { tourMini(true); });
+  $('tourPill').addEventListener('click', function () { tourMini(false); });
+  // phones: the box gets out of the way as soon as the TP uses the page
+  function tourAuto(e) {
+    var t = $('tour');
+    if (!t.classList.contains('open') || t.classList.contains('mini') || !isMobile()) return;
+    if (e.target && e.target.closest && e.target.closest('#tourTip, #tourPill')) return;
+    tourMini(true);
+  }
+  document.addEventListener('pointerdown', tourAuto, true);
+  document.addEventListener('scroll', tourAuto, true);
   window.addEventListener('resize', function () { if ($('tour').classList.contains('open')) tourPlace(); });
   // while the tour is open, the page still works: keep the highlight in place after any tap
   document.addEventListener('click', function (e) { if ($('tour').classList.contains('open') && !e.target.closest('#tourTip')) setTimeout(tourPlace, 60); });
