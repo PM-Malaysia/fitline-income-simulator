@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitLine Income Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tp:#c2dcff; --ink:#1d2b45; --muted:#6b7a93; --line:#e3ebf7; --bg:#f4f8fe; --card:#fff;
+  --accent:#2f6fd6; --accent-soft:#e8f1ff; --danger:#d04a5a; --ok:#2a9d6f;
+  --as3:#3fc1a5; --as6:#2f6fd6; --qs:#f06fa6;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%}
+body{font-family:Nunito,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-rows:56px 1fr;height:100vh}
+.topbar{display:flex;align-items:center;gap:14px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-weight:900;font-size:17px}
+.brand span{color:var(--accent)}
+.badge{font-size:11px;font-weight:800;background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:999px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;font-weight:800;font-size:12.5px;line-height:1.2}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.07);color:#fff}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{border-color:var(--danger)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.main{display:grid;grid-template-columns:310px minmax(0,1fr) 400px;min-height:0}
+.col{overflow:auto;padding:16px;background:#fff}
+.col.left{border-right:1px solid var(--line)}
+.col.right{border-left:1px solid var(--line)}
+.step{margin-bottom:20px}
+.stephead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.stepnum{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;display:grid;place-items:center;font-size:17px;flex:none}
+.stephead h2{margin:0;font-size:15.5px;font-weight:900;line-height:1.2}
+.stephead p{margin:1px 0 0;font-size:12px;color:var(--muted)}
+.sub{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:14px 0 7px;font-weight:900}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:6px 0 0}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+/* package choice */
+.pkgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pkg{border:2px solid var(--line);border-radius:12px;padding:9px;background:#fff;text-align:left;display:flex;flex-direction:column;gap:5px}
+.pkg:hover{border-color:#a9c6f2}
+.pkg.on{border-color:var(--accent);background:var(--accent-soft)}
+.pkg .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900}
+.pkg b{font-size:12.5px;line-height:1.15}
+.pkg small{font-size:11px;color:var(--muted);line-height:1.25}
+details.more{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+details.more summary{cursor:pointer;font-weight:800;font-size:12.5px;color:var(--accent)}
+/* palette */
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pitem{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:grab;font-weight:800;font-size:12px;line-height:1.15}
+.pitem:hover{border-color:var(--accent);background:var(--accent-soft)}
+.pitem .dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;font-weight:900;flex:none}
+.target{font-size:12.5px;background:var(--bg);border-radius:9px;padding:7px 10px;margin-bottom:8px}
+.target b{color:var(--accent)}
+.dup{background:linear-gradient(135deg,#eef5ff,#f8fbff);border:1px solid #d6e5fb;border-radius:14px;padding:11px}
+.tabs{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;margin-bottom:10px}
+.tab{flex:1;border:0;background:transparent;border-radius:8px;padding:7px 6px;font-weight:800;font-size:12.5px;color:var(--muted)}
+.tab.on{background:#fff;color:var(--accent);box-shadow:0 1px 4px rgba(30,60,110,.12)}
+.tab .bd{display:inline-block;margin-left:5px;font-size:10.5px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:0 6px}
+.tabs.mini{margin:8px 0 0}
+.tabs.mini .tab{padding:5px 6px;font-size:11.5px}
+.pitem.on{border:2px solid var(--accent);background:var(--accent-soft);padding:6px}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper .btn{padding:3px 9px;font-size:14px}
+.stepper input{width:48px;text-align:center}
+.target{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:0;color:var(--ink) !important;font-weight:800}
+.chips2{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.chip2{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.chip2.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.search{width:100%;padding:8px 10px !important;border-radius:10px !important}
+.items{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.it{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:#fff}
+.it .top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.it .nmx{font-size:12px;font-weight:800;line-height:1.25}
+.it .bot{display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:11.5px;color:var(--muted);font-weight:700}
+.it .bot b{color:var(--ink)}
+.it .cust{display:flex;gap:6px;margin-top:5px}
+.it .cust label{flex:1;display:flex;flex-direction:column;font-size:10.5px;color:var(--muted);font-weight:800}
+.it .cust input{min-width:0;width:100%}
+.pick .plist{left:0;right:0;width:auto}
+.tag2{font-size:10px;font-weight:900;color:#7a5a12;background:#fff3d6;border-radius:999px;padding:1px 6px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tot label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);font-weight:800}
+.tot input{min-width:0;width:100%;padding:8px 10px}
+.sumline{font-size:12px;color:var(--muted);margin-top:8px;font-weight:700}
+.sumline b{color:var(--ink)}
+.dup .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;font-weight:700}
+.dup input[type=number]{width:52px}
+input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:700}
+.dupstat{font-size:12px;color:var(--muted);margin:8px 0}
+.qb{display:grid;grid-template-columns:1fr;gap:7px}
+.qb label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:800}
+.qb label span{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--muted)}
+.qb select{width:150px}
+.qb input[type=number]{width:56px}
+.btn.big{width:100%;padding:9px;font-size:13.5px}
+.row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+/* form */
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);font-weight:800}
+.form label.full{grid-column:1/-1}
+.form input,.form select{min-width:0;width:100%}
+.lines table{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed;margin-top:8px}
+.lines th{text-align:left;color:var(--muted);font-weight:800;padding:2px}
+.lines td{padding:2px;vertical-align:top}
+.lines input,.lines select{min-width:0;width:100%;padding:4px 5px;font-size:11.5px}
+.lines input[readonly]{background:var(--bg)}
+.lines .nm{font-size:10px;color:var(--muted)}
+.pick{position:relative}
+.ponly{display:block;white-space:nowrap;overflow:hidden;padding:5px 6px;font-size:10.5px;font-weight:800;color:var(--muted);background:#eef2f8;border-radius:8px;border:1px solid var(--line)}
+.plist{display:none;position:absolute;left:auto;right:-28px;width:262px;top:calc(100% + 3px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 26px rgba(30,60,110,.16);max-height:220px;overflow:auto;z-index:20}
+.plist.open{display:block}
+.plist .opt{padding:7px 9px;cursor:pointer;display:flex;flex-direction:column;gap:1px;border-top:1px solid var(--line)}
+.plist .opt:first-child{border-top:0}
+.plist .opt:hover{background:var(--accent-soft)}
+.plist .opt b{font-size:12px;color:var(--ink)}
+.plist .opt small{font-size:10.5px;color:var(--muted);font-weight:700}
+.plist .opt.custom{color:var(--accent);font-weight:800;font-size:12px}
+.plist .opt.none{color:var(--muted);cursor:default;font-size:12px}
+.dot.tri{border-radius:0 !important;clip-path:polygon(50% 4%,98% 94%,2% 94%);padding-top:7px;font-size:8.5px !important}
+.x{border:0;background:none;color:var(--danger);font-weight:900;font-size:15px;padding:2px 4px}
+/* canvas */
+.center{display:grid;grid-template-rows:1fr auto;min-width:0;min-height:0;position:relative}
+.canvas{overflow:auto;position:relative;cursor:grab;background:radial-gradient(circle,#d7e3f5 1px,transparent 1px) 0 0/22px 22px,var(--bg)}
+.canvas.panning{cursor:grabbing}
+.canvas.dragover{outline:3px dashed var(--accent);outline-offset:-8px}
+.canvas svg{display:block}
+.zoombar{position:absolute;top:12px;right:12px;display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 4px 14px rgba(30,60,110,.08);z-index:5}
+.histbar{position:absolute;top:12px;left:12px;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 4px 14px rgba(30,60,110,.08);z-index:5}
+.histbar .btn{border:0;font-size:12.5px;padding:6px 10px}
+.zoombar .btn{border:0;min-width:32px;font-size:15px;padding:5px 8px}
+.zoombar .pct{font-size:12px;font-weight:800;min-width:44px;text-align:center;color:var(--muted)}
+.trunc{position:absolute;bottom:58px;left:12px;background:#fff8e6;border:1px solid #f2d79b;color:#7a5a12;font-size:12px;padding:6px 10px;border-radius:9px;z-index:5}
+.node{cursor:pointer}
+.node circle.c{stroke:#fff;stroke-width:3}
+.node:hover circle.c{stroke:#a9c6f2}
+.node.sel circle.c{stroke:var(--accent);stroke-width:4}
+.node.drop circle.c{stroke:var(--ok);stroke-width:5}
+.node text{font-family:Nunito,system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.node .rk{font-weight:900;font-size:12.5px}
+.node .nmt{font-size:11px;font-weight:900;fill:var(--ink)}
+.node .pt{font-size:11px;fill:#43536d;font-weight:800}
+.node .you{font-size:11.5px;font-weight:900;fill:var(--accent)}
+.node .more{font-size:10.5px;fill:var(--accent);font-weight:900}
+.edge{fill:none;stroke:#b5c8e4;stroke-width:1.6}
+.empty{position:absolute;left:50%;top:58%;transform:translateX(-50%);text-align:center;color:var(--muted);font-size:13px;pointer-events:none;max-width:320px;line-height:1.5}
+.selpanel{position:absolute;right:12px;bottom:58px;width:330px;max-height:calc(100% - 130px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(30,60,110,.14);z-index:6;display:none}
+.selpanel.open{display:block}
+.selbar{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 6px;box-shadow:0 8px 24px rgba(30,60,110,.16);z-index:6;white-space:nowrap}
+.selbar.open{display:flex}
+.selbar .who{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;padding-right:4px}
+.selbar .who i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:8.5px;font-weight:900}
+.selbar .btn{border-radius:999px}
+.selpanel h4{margin:0;font-size:14px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.why{font-size:12px;color:#43536d;margin-top:8px;line-height:1.45;background:var(--bg);border-radius:9px;padding:7px 9px}
+.footer{padding:8px 14px;font-size:11.5px;color:var(--muted);background:#fff;border-top:1px solid var(--line);line-height:1.45}
+/* step 3 */
+.rankhero{display:flex;align-items:center;gap:12px}
+.rankhero .big{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;flex:none;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.rankhero .nm{font-size:16px;font-weight:900;line-height:1.15}
+.rankhero .how{font-size:12px;color:var(--muted);line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.rankhead{display:flex;align-items:center;gap:10px}
+.rankhead .big{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13.5px;flex:none;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.rankhead .k{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.rankhead h2{font-size:18px !important}
+.how2{font-size:12px;color:var(--muted);line-height:1.4;margin:0 0 10px}
+.dlhead{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 7px}
+.dlhead .sub{margin:0}
+.dlhead b{font-size:15px}
+.stat{background:var(--bg);border-radius:11px;padding:8px 10px}
+.stat .l{font-size:11px;color:var(--muted);font-weight:800}
+.stat .v{font-size:16px;font-weight:900}
+.pill{display:inline-block;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px}
+.pill.yes{background:#e3f6ee;color:var(--ok)}
+.pill.no{background:#fdecee;color:var(--danger)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px 3px 3px;font-size:12px;font-weight:800}
+.chip i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:8px;font-weight:900}
+.bonus{background:linear-gradient(135deg,#2f6fd6,#4f9cf0);color:#fff;border-radius:16px;padding:16px;box-shadow:0 10px 24px rgba(47,111,214,.25)}
+.bonus .l{font-size:12px;font-weight:800;opacity:.9}
+.bonus .v{font-size:34px;font-weight:900;letter-spacing:-.6px;line-height:1.1;margin:2px 0}
+.bonus .s{font-size:12.5px;opacity:.95}
+.bonus .otl{font-size:11.5px;font-weight:800;opacity:.85;margin:8px 0 5px}
+.bonus .ots{display:flex;flex-direction:column;gap:5px}
+.bonus .otb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:10px;padding:6px 9px;font-weight:700;font-size:12.5px}
+.bonus .otb b{margin-left:auto;font-weight:900}
+.bonus .otb .ck{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;border:1.5px solid rgba(255,255,255,.8);flex:none}
+.bonus .otb.on{background:#fff;color:var(--accent);border-color:#fff}
+.bonus .otb.on .ck{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bonus .otb:not(.on){opacity:.8;text-decoration:none}
+.bonus .bars{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:10px;background:rgba(255,255,255,.25)}
+.bonus .bars span{display:block;height:100%}
+.item{border-top:1px solid var(--line);padding:9px 0}
+.item:first-child{border-top:0}
+.item summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-weight:800}
+.item summary::-webkit-details-marker{display:none}
+.item summary .lbl{display:flex;align-items:center;gap:7px}
+.item summary .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.item summary .amt{white-space:nowrap}
+.item.zero summary{color:var(--muted);font-weight:700}
+.item .tag{white-space:nowrap;font-size:10px;font-weight:900;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:999px}
+.item .isub{font-size:11.5px;color:var(--muted);font-weight:700;margin:3px 0 0 17px}
+.item .rmk{font-size:11.5px;color:var(--muted);margin:3px 0 0 17px;line-height:1.4}
+.item ul:empty{display:none}
+.item ul{margin:6px 0 0;padding-left:16px;font-size:11.8px;color:#3b4a64;line-height:1.5}
+.item li.muted{color:var(--muted)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;cursor:pointer;font-weight:700}
+.note{font-size:11.5px;color:#7a5a12;background:#fff8e6;border:1px solid #f2d79b;border-radius:9px;padding:7px 9px;line-height:1.45;margin-top:10px}
+.verify{font-size:9.5px;font-weight:900;color:#9a5b00;background:#ffefd1;border-radius:4px;padding:0 4px;margin-left:4px}
+.goal{border:2px dashed #b9d2f5;background:#fbfdff}
+.goal .gt{display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px}
+.prog{margin-top:10px}
+.prog .pl{display:flex;justify-content:space-between;font-size:12px;font-weight:800}
+.prog .pl span:last-child{color:var(--muted);white-space:nowrap;padding-left:8px}
+.prog .bar{height:9px;background:#e7eef9;border-radius:99px;overflow:hidden;margin-top:4px}
+.prog .bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.prog.done .pl span:last-child{color:var(--ok)}
+.prog .need{font-size:11px;color:var(--muted);font-weight:700;margin-top:3px;text-align:right}
+.prog.done .need{color:var(--ok)}
+/* modals + tour */
+.modal{position:fixed;inset:0;background:rgba(20,35,60,.38);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.open{display:flex}
+.modal .box{background:#fff;border-radius:16px;padding:18px;max-width:460px;width:92%;box-shadow:0 20px 50px rgba(20,35,60,.25)}
+.modal .box.wide{max-width:560px;max-height:86vh;overflow:auto}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.modal h4{margin:0 0 8px;font-size:16px;font-weight:900}
+.tour{position:fixed;inset:0;z-index:60;display:none}
+.tour.open{display:block}
+.tour .shade{position:fixed;inset:0;background:rgba(20,35,60,.5)}
+.tour .spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,35,60,.5);border:3px solid #fff;transition:all .25s ease;pointer-events:none}
+.tour .tip{position:fixed;width:320px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 18px 50px rgba(20,35,60,.3);transition:all .25s ease}
+.tour .tip .k{font-size:11px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:.8px}
+.tour .tip h4{margin:4px 0 6px;font-size:16px;font-weight:900}
+.tour .tip p{margin:0;font-size:13px;color:#43536d;line-height:1.5}
+.tour .tip .acts{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.tour .dots{display:flex;gap:4px}
+.tour .dots i{width:7px;height:7px;border-radius:50%;background:#d3def0}
+.tour .dots i.on{background:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">FitLine <span>Income Simulator</span></div>
+    <div class="badge" id="versionBadge">v1.23 · 15 Dec 2026</div>
+    <div class="spacer"></div>
+    <button class="btn" id="tourBtn">▶ Take the tour</button>
+  </header>
+
+  <div class="main">
+    <!-- LEFT: steps 1 and 2 -->
+    <aside class="col left">
+      <section class="step" id="step1">
+        <div class="stephead"><div class="stepnum">1</div><div><h2>Personal</h2><p>Current month personal sales</p></div></div>
+        <div class="pkgs" id="youPkgs"></div>
+        <details class="more" id="youMore">
+          <summary>+ Add personal sales</summary>
+          <div id="youEditor" data-node="you"></div>
+        </details>
+      </section>
+
+      <section class="step" id="step2">
+        <div class="stephead"><div class="stepnum">2</div><div><h2>My Team</h2><p>Tell us about your team structure.</p></div></div>
+        <div class="tabs" id="teamTabs"><button class="tab on" data-team="levels">By levels</button><button class="tab" data-team="one">One by one</button></div>
+
+        <div class="dup tabpane" id="dupBox">
+          <div class="qb">
+            <label>Build under<span class="target" id="targetBox2"></span></label>
+          </div>
+          <div class="tabs mini" id="lvMode" hidden><button class="tab" data-mode="add">Add levels below</button><button class="tab" data-mode="replace">Replace team</button></div>
+          <div class="qb" style="margin-top:8px">
+            <label>Each TP sponsors<span><input type="number" id="dupN" min="1" max="10" value="5"> TPs</span></label>
+            <label>Package<select id="dupType"><option value="as6">6-month autoship</option><option value="as3">3-month autoship</option><option value="qs">Quick Start Set</option><option value="tp">Team Partner</option></select></label>
+            <label>How many levels<select id="dupL"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+          </div>
+          <p class="dupstat" id="dupStat"></p>
+          <button class="btn primary big" id="dupBuild">Build my team</button>
+        </div>
+
+        <div class="dup tabpane" id="oneBox" hidden>
+          <div class="qb">
+            <label>Add under<span class="target" id="targetBox"></span></label>
+            <label>How many TPs<span class="stepper"><button class="btn" id="oneMinus" aria-label="Fewer">−</button><input type="number" id="oneN" min="1" max="500" value="1"><button class="btn" id="onePlus" aria-label="More">+</button></span></label>
+          </div>
+          <div class="sub" style="margin:10px 0 6px">Package</div>
+          <div class="palette" id="palette">
+            <div class="pitem" draggable="true" data-type="tp"><div class="dot" style="background:var(--tp)">TP</div>Team Partner</div>
+            <div class="pitem" draggable="true" data-type="as3"><div class="dot" style="background:var(--as3);color:#fff">3M</div>3-month autoship</div>
+            <div class="pitem on" draggable="true" data-type="as6"><div class="dot" style="background:var(--as6);color:#fff">6M</div>6-month autoship</div>
+            <div class="pitem" draggable="true" data-type="qs"><div class="dot tri" style="background:var(--qs);color:#fff">QS</div>Quick Start Set</div>
+          </div>
+          <button class="btn primary big" id="oneAdd" style="margin-top:10px"></button>
+          <p class="hint">Tip: tap a TP in the tree to add under them, or drag a package onto any TP.</p>
+        </div>
+        <div class="row2"><button class="btn danger" id="clearBtn">Clear whole tree</button></div>
+      </section>
+    </aside>
+
+    <!-- CENTRE: tree -->
+    <section class="center" id="treeArea">
+      <div class="canvas" id="canvas"></div>
+      <div class="histbar" id="histbar">
+        <button class="btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+        <button class="btn" id="redoBtn" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+      </div>
+      <div class="zoombar" id="zoombar">
+        <button class="btn" id="zoomOut" title="Zoom out">−</button>
+        <span class="pct" id="zoomPct">100%</span>
+        <button class="btn" id="zoomIn" title="Zoom in">+</button>
+        <button class="btn" id="zoomFit" title="Fit the whole tree" style="font-size:12px">Fit</button>
+      </div>
+      <div class="selbar" id="selBar"></div>
+      <div class="selpanel" id="selPanel"></div>
+      <div class="footer" id="disclaimer"><b>Disclaimer:</b> This is an estimate for personal planning only, not an official PM-International calculation. Calculations are based on confirmed rank. Actual payouts may differ.</div>
+    </section>
+
+    <!-- RIGHT: step 3 -->
+    <aside class="col right" id="step3col">
+      <section class="step" id="step3">
+        <div class="stephead"><div class="stepnum">3</div><div class="rankhead" id="rankHead"></div></div>
+        <div class="card" id="summaryCard"></div>
+      </section>
+      <div class="bonus" id="bonusCard"></div>
+      <div class="sub">How it is calculated</div>
+      <div class="card" id="breakdownCard"></div>
+      <div id="confirmedNote"></div>
+      <div class="sub">Optional bonuses</div>
+      <div class="card" id="optCard">
+        <label class="toggle"><input type="checkbox" data-opt="car"> Car Bonus</label>
+        <label class="toggle"><input type="checkbox" data-opt="pension"> Pension Plan</label>
+        <label class="toggle"><input type="checkbox" data-opt="fab"> Fast Achievement Bonus</label>
+        
+      </div>
+      <div class="sub">Next qualification</div>
+      <div class="card goal" id="goalCard"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <h4 id="confirmTitle">Are you sure?</h4>
+    <div id="confirmText" class="hint" style="font-size:13px"></div>
+    <div class="acts"><button class="btn" id="confirmCancel">Cancel</button><button class="btn primary" id="confirmOk">Yes, continue</button></div>
+  </div>
+</div>
+<div class="modal" id="bdModal" role="dialog" aria-modal="true">
+  <div class="box wide">
+    <h4 id="bdTitle">Income breakdown</h4>
+    <div id="bdBody"></div>
+    <div class="acts"><button class="btn primary" id="bdClose">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="tourAsk" role="dialog" aria-modal="true">
+  <div class="box" style="max-width:380px;text-align:center">
+    <h4 style="font-size:18px">Welcome to the FitLine Income Simulator</h4>
+    <p class="hint" style="font-size:13.5px;margin:6px 0 0">Would you like a quick tour?</p>
+    <div class="acts" style="justify-content:center"><button class="btn" id="askSkip">Skip</button><button class="btn primary" id="askTour">Take the tour</button></div>
+  </div>
+</div>
+<div class="tour" id="tour">
+  <div class="spot" id="tourSpot"></div>
+  <div class="tip" id="tourTip">
+    <div class="k" id="tourK"></div>
+    <h4 id="tourTitle"></h4>
+    <p id="tourText"></p>
+    <div class="acts"><div class="dots" id="tourDots"></div><div style="display:flex;gap:6px"><button class="btn ghost" id="tourSkip">Skip</button><button class="btn" id="tourBack">Back</button><button class="btn primary" id="tourNext">Next</button></div></div>
+  </div>
+</div>
+
+<script id="engine">
+var Engine = (function () {
+  'use strict';
+  var POINT_EUR = 0.51, EUR_RM = 4.60;
+  var RANKS = ['TP', 'M', 'SM', 'MM', 'IMM', 'VP', 'EVP', 'P', 'SP', 'GP', 'PP', 'CL'];
+  var RI = {}; RANKS.forEach(function (r, i) { RI[r] = i; });
+  var RANK_NAMES = { TP: 'Team Partner', M: 'Manager', SM: 'Sales Manager', MM: 'Marketing Manager', IMM: 'International Marketing Manager', VP: 'Vice President', EVP: 'Executive Vice President', P: "President's Team", SP: "Silver President's Team", GP: "Gold President's Team", PP: "Platinum President's Team", CL: "Champion's League" };
+  // Highest first. vol = minimum structure volume, legs of legRank (counted once per first-line branch)
+  var LADDER = [
+    { r: 'CL', vol: 1000000, legs: 5, leg: 'P' },
+    { r: 'PP', vol: 600000, legs: 4, leg: 'EVP' },
+    { r: 'GP', vol: 400000, legs: 3, leg: 'EVP' },
+    { r: 'SP', vol: 200000, legs: 3, leg: 'VP' },
+    { r: 'P', vol: 100000, legs: 3, leg: 'IMM' },
+    { r: 'EVP', vol: 50000, legs: 3, leg: 'MM' },
+    { r: 'VP', vol: 25000, legs: 3, leg: 'SM' },
+    { r: 'IMM', vol: 10000, legs: 3, leg: 'M' },
+    { r: 'MM', vol: 5000, legs: 2, leg: 'M' },
+    { r: 'SM', vol: 2500, legs: 1, leg: 'M' }
+  ];
+  var PCT_RANK = { 2: 'SM', 5: 'MM', 9: 'IMM', 12: 'VP', 12.5: 'VP', 15: 'EVP', 15.5: 'EVP', 18: 'P', 18.5: 'P', 19: 'SP', 19.5: 'SP', 20: 'GP', 20.5: 'PP', 21: 'CL' };
+  // TMB +0.5% for VP, EVP, President's Team and Silver President's Team with 4 or more qualifying legs
+  var TMB_LEG_BONUS = { VP: 0.5, EVP: 0.5, P: 0.5, SP: 0.5 };
+  function legRankOf(r) { for (var i = 0; i < LADDER.length; i++) if (LADDER[i].r === r) return LADDER[i]; return null; }
+  function tmbPctFor(rank, legCounts) {
+    var base = TMB_PCT[rank] || 0, st = legRankOf(rank);
+    return TMB_LEG_BONUS[rank] && st && legCounts[RI[st.leg]] >= 4 ? base + TMB_LEG_BONUS[rank] : base;
+  }
+  var TMB_PCT = { TP: 0, M: 0, SM: 2, MM: 5, IMM: 9, VP: 12, EVP: 15, P: 18, SP: 19, GP: 20, PP: 20.5, CL: 21 };
+  var ROY = [null, { p: 5, min: 'M' }, { p: 3, min: 'M' }, { p: 3, min: 'M' }, { p: 3, min: 'M' }, { p: 5, min: 'IMM' }, { p: 5, min: 'VP' }];
+  var PKG = {
+    tp:  { label: 'Team Partner (no autoship)', pts: 0, rp: 0, flc: false },
+    as3: { label: '3-month autoship', pts: 106, rp: 822.50, flc: true, autoship: true },
+    as6: { label: '6-month autoship', pts: 106, rp: 822.50, flc: true, autoship: true },
+    qs:  { label: 'Quick Start Set', pts: 500, rp: 5676.25, memberPrice: 3488.00, flc: true }  // latest update, 15 Dec 2026
+  };
+  // Points only: count for rank, Check Assurance, royalties and TMB, but never for Personal Rebate or Firstline Bonus
+  var POINTS_ONLY = { '97001121': 'BA Set (Optimal Set x5)', '9700815': 'BA Set (Power Cocktail Set x5)', '97001122': 'Action Pack A', '97001123': 'Action Pack B' };
+  var NO_REBATE = { '0709031': 'FitLine Whey', '0116123': 'MED Dental+', '0116110': 'Skin Men Face Balance & Protect' };
+  // Car bonus EUR/month: [tier1, tier2, leg rank, legs tier1, legs tier2]
+  var CAR = { IMM: [130, 180, 'M', 3, 5], VP: [222, 300, 'SM', 3, 5], EVP: [400, 500, 'MM', 3, 5], P: [500, 650, 'IMM', 3, 5], SP: [1000, 1200, 'VP', 3, 5], GP: [1000, 1500, 'EVP', 3, 5], PP: [2000, 2250, 'EVP', 4, 5], CL: [2000, 2500, 'P', 5, 5] };
+  var PENSION = { IMM: 25, VP: 50, EVP: 100, P: 200, SP: 400, GP: 400, PP: 400, CL: 1250 };
+  var FAB = { IMM: 500, VP: 1250, EVP: 2500, P: 5000 };
+  var ONBOARDING_EUR = 100, SPONSOR_AS6_EUR = 25;  // Onboarding Training Bonus per direct Quickstart (was €60); Direct Sponsor Bonus per direct 6-month autoship
+
+  function num(v) { v = +v; return isFinite(v) ? v : 0; }
+  function fmtPts(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function fmtRM(n) { return 'RM ' + (n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function payRM(pts, pct) { return pts * pct / 100 * POINT_EUR * EUR_RM; }
+  function payText(pts, pct) { return fmtPts(pts) + ' P × ' + pct + '% × 0.51 × 4.60 = ' + fmtRM(payRM(pts, pct)); }
+
+  function newNode(id, type, parent, name) {
+    return { id: id, parent: parent, children: [], name: name || '', type: type || 'tp', manualPts: 0, retailPrice: 0, lines: [] };
+  }
+  function newTree(youType) {
+    var t = { rootId: 'you', seq: 1, nodes: {} };
+    t.nodes.you = newNode('you', youType || 'as6', null, 'You');
+    return t;
+  }
+  function addChild(tree, parentId, type, name) {
+    var id = 'n' + (tree.seq++);
+    var n = newNode(id, type, parentId, name || ('TP ' + id.slice(1)));
+    tree.nodes[id] = n;
+    tree.nodes[parentId].children.push(id);
+    return id;
+  }
+  function removeDownline(tree, id) {
+    var stack = tree.nodes[id].children.slice();
+    while (stack.length) { var c = stack.pop(); var n = tree.nodes[c]; if (!n) continue; stack.push.apply(stack, n.children); delete tree.nodes[c]; }
+    tree.nodes[id].children = [];
+    if (id === tree.rootId) tree.seq = 1;  // empty team: numbering restarts at TP 1
+  }
+  function removeNode(tree, id) {
+    if (id === tree.rootId) return;
+    removeDownline(tree, id);
+    var p = tree.nodes[tree.nodes[id].parent];
+    p.children = p.children.filter(function (c) { return c !== id; });
+    delete tree.nodes[id];
+  }
+  function generateWide(tree, parentId, width, depth, type) {
+    var level = [parentId];
+    for (var d = 0; d < depth; d++) {
+      var next = [];
+      for (var i = 0; i < level.length; i++) for (var w = 0; w < width; w++) next.push(addChild(tree, level[i], type));
+      level = next;
+    }
+  }
+
+  // personal sales for one person: package + manual entry + product lines (all additive)
+  function personal(n) {
+    var pk = PKG[n.type] || PKG.tp;
+    var pts = pk.pts + num(n.manualPts), rp = pk.rp + num(n.retailPrice || 0);
+    var rebate = (n.type === 'qs' ? 0 : pk.rp) + num(n.retailPrice || 0);
+    var lines = n.lines || [];
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i], code = String(l.code || '').trim(), q = num(l.qty), p = num(l.ptsEach) * q, r = POINTS_ONLY[code] ? 0 : num(l.rpEach) * q;
+      pts += p; rp += r;
+      if (!NO_REBATE[String(l.code || '').trim()]) rebate += r;
+    }
+    return { pts: pts, rp: rp, rebate: rebate };
+  }
+
+  // Ranks and volumes for every node (rank does not depend on who is "root")
+  function computeTree(tree) {
+    var N = tree.nodes, order = [], info = {}, q = [tree.rootId];
+    for (var i = 0; i < q.length; i++) { order.push(q[i]); var ch = N[q[i]].children; for (var j = 0; j < ch.length; j++) q.push(ch[j]); }
+    for (var k = order.length - 1; k >= 0; k--) {
+      var id = order[k], n = N[id], p = personal(n), kids = n.children.map(function (c) { return info[c]; });
+      var pk = PKG[n.type] || PKG.tp;
+      var flc = !!pk.flc, active = flc && p.pts >= 100;
+      var qsFirst = 0, flcFirst = 0, groupNoMgr = p.pts, subVol = p.pts, chainKids = 0, mgrBelow = false, maxBelow = 0, count = 1;
+      for (var a = 0; a < kids.length; a++) {
+        var c = kids[a];
+        if (c.type === 'qs') qsFirst++;
+        if (c.active && c.flc) flcFirst++;          // only real autoship / Quickstart buyers have flc
+        if (!c.hasMgr) groupNoMgr += c.subVol;      // branches containing a Manager are excluded
+        subVol += c.subVol; chainKids += c.chain; count += c.count;
+        if (c.hasMgr) mgrBelow = true;
+        if (c.maxRankIdx > maxBelow) maxBelow = c.maxRankIdx;
+      }
+      var reason = null;
+      if (n.type === 'qs') reason = 'Personal Purchase Quick Start Set';
+      else if (p.pts >= 600) reason = '600 Personal Points (' + fmtPts(p.pts) + ' P)';
+      else if (active && qsFirst >= 2) reason = 'Personal Autoship + ' + qsFirst + ' Firstline Manager Quick Start';
+      else if (active && groupNoMgr >= 1200) reason = 'Personal Autoship + Group Sales ' + fmtPts(groupNoMgr) + ' P';
+      else if (active) {
+        var missing = Math.max(0, 5 - flcFirst);
+        if (p.pts >= 100 + 100 * missing) reason = 'Personal Autoship + ' + Math.min(flcFirst, 5) + ' Firstline Autoship' + (missing ? ' + ' + (missing * 100) + ' P extra' : '');
+      }
+      var isMgr = !!reason;
+      var legCounts = [];
+      for (var r = 0; r < RANKS.length; r++) { var cnt = 0; for (var b = 0; b < kids.length; b++) if (kids[b].maxRankIdx >= r) cnt++; legCounts.push(cnt); }
+      var rank = 'TP';
+      if (isMgr) {
+        rank = 'M';
+        for (var L = 0; L < LADDER.length; L++) {
+          var st = LADDER[L];
+          if (subVol >= st.vol && legCounts[RI[st.leg]] >= st.legs) { rank = st.r; break; }
+        }
+      }
+      var ri = RI[rank], tmbPct = tmbPctFor(rank, legCounts);
+      info[id] = {
+        id: id, name: n.name, type: n.type, pts: p.pts, rp: p.rp, rebate: p.rebate, flc: flc, active: active,
+        autoshipActive: !!pk.autoship && active, isMgr: isMgr, reason: reason, rank: rank, rankIdx: ri,
+        subVol: subVol, groupNoMgr: groupNoMgr, qsFirst: qsFirst, flcFirst: flcFirst, legCounts: legCounts,
+        chain: isMgr ? 0 : p.pts + chainKids, levelVol: p.pts + chainKids,
+        hasMgr: isMgr || mgrBelow, maxRankIdx: Math.max(ri, maxBelow), count: count, tmbPct: tmbPct
+      };
+    }
+    return info;
+  }
+
+  // What is needed for the next rank (for learners)
+  function nextRank(f) {
+    if (!f.isMgr) return { rank: 'M', text: 'Manager: 600 Personal Points or Quick Start Set; or Personal Autoship + 2 Firstline Manager Quick Start, Group Sales 1,200 P, or 5 Firstline Autoship (you have ' + f.flcFirst + ').' };
+    for (var L = LADDER.length - 1; L >= 0; L--) {
+      var st = LADDER[L];
+      if (RI[st.r] > f.rankIdx) {
+        return { rank: st.r, text: RANK_NAMES[st.r] + ': ' + fmtPts(f.subVol) + ' / ' + fmtPts(st.vol) + ' structure pts, ' + f.legCounts[RI[st.leg]] + ' / ' + st.legs + ' ' + st.leg + '+ legs.' };
+      }
+    }
+    return null;
+  }
+
+  // Structured next-rank goal (for progress bars)
+  function nextGoal(f) {
+    if (!f.isMgr) return { rank: 'M', manager: true, paths: [
+      { label: '1. 600 Personal Points or Personal Purchase Quick Start Set', have: f.pts, need: 600, pts: true },
+      { label: '2. Personal Autoship + 2 Firstline Manager Quick Start', have: f.qsFirst, need: 2 },
+      { label: '3. Personal Autoship + Group Sales = 1,200 P', have: f.groupNoMgr, need: 1200, pts: true },
+      { label: '4. Personal Autoship + 5 Firstline Autoship', have: f.flcFirst, need: 5 }] };
+    for (var L = LADDER.length - 1; L >= 0; L--) {
+      var st = LADDER[L];
+      if (RI[st.r] > f.rankIdx) return { rank: st.r, vol: f.subVol, needVol: st.vol, legs: f.legCounts[RI[st.leg]], needLegs: st.legs, legRank: st.leg };
+    }
+    return null;
+  }
+
+  // Income for any person treated as the root
+  function computeIncome(tree, info, rootId, opts) {
+    opts = opts || {};
+    var N = tree.nodes, me = info[rootId];
+    var rank = opts.rankOverride || me.rank, ri = RI[rank];
+    var tog = opts.toggles || {};
+    var items = [];
+    function item(key, label, rm, details, extra) { var o = { key: key, label: label, rm: rm, details: details }; for (var k in extra || {}) o[k] = extra[k]; items.push(o); return o; }
+
+    var FORMULA = 'Points × % × 0.51 × 4.60';
+    function ps(pts, pct) { return fmtPts(pts) + ' P × ' + pct + '% × 0.51 × 4.60 = ' + fmtRM(payRM(pts, pct)); }
+    function eurT(eur) { return '€' + eur.toLocaleString('en-US', { minimumFractionDigits: eur % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' × 4.60 = ' + fmtRM(eur * EUR_RM); }
+
+    // Royalties (Manager-to-Manager levels)
+    var lv = [null]; for (var l = 1; l <= 6; l++) lv.push({ n: 0, vol: 0 });
+    var stack = N[rootId].children.map(function (c) { return [c, 0]; });
+    while (stack.length) {
+      var s = stack.pop(), f = info[s[0]], L2 = s[1];
+      if (f.isMgr) { L2 = s[1] + 1; if (L2 > 6) continue; lv[L2].n++; lv[L2].vol += f.levelVol; }
+      var ch = N[s[0]].children; for (var j = 0; j < ch.length; j++) stack.push([ch[j], L2]);
+    }
+    var royRM = 0, royD = [];
+    if (ri < 1) royD.push('Starts at Manager');
+    else {
+      for (var l2 = 1; l2 <= 6; l2++) {
+        var e = lv[l2], rule = ROY[l2];
+        if (!e.n) continue;
+        if (ri >= RI[rule.min]) { royRM += payRM(e.vol, rule.p); royD.push('Level ' + l2 + ': ' + ps(e.vol, rule.p)); }
+        else royD.push({ muted: true, t: 'Level ' + l2 + ': ' + fmtPts(e.vol) + ' P — needs ' + rule.min });
+      }
+      if (!royD.length) royD.push('No Managers in your team yet');
+    }
+    item('roy', '6 Levels of Royalties', royRM, royD, { star: true, sub: ri >= 1 ? FORMULA : '' });
+
+    // Top Management Bonus with cut-off (differential)
+    var myPct = opts.rankOverride ? TMB_PCT[rank] : me.tmbPct, tmbRM = 0, tmbD = [];
+    if (!myPct) tmbD.push('Starts at Sales Manager');
+    else if (!N[rootId].children.length) tmbD.push('No first-line TPs yet');
+    else {
+      var rates = {}, st2 = N[rootId].children.map(function (c) { return [c, 0]; });
+      while (st2.length) {
+        var x = st2.pop(), fx = info[x[0]], cut = Math.max(x[1], fx.tmbPct);
+        var rate = Math.max(0, +(myPct - cut).toFixed(2));
+        rates[rate] = (rates[rate] || 0) + fx.pts;
+        var cc = N[x[0]].children; for (var z = 0; z < cc.length; z++) st2.push([cc[z], cut]);
+      }
+      Object.keys(rates).sort(function (a, b) { return b - a; }).forEach(function (rt) {
+        var pts = rates[rt]; rt = +rt;
+        if (!rt) { tmbD.push({ muted: true, t: fmtPts(pts) + ' P not paid (same or higher rank below)' }); return; }
+        tmbRM += payRM(pts, rt);
+        var cutPct = +(myPct - rt).toFixed(2), how = rt + '%' + (rt < myPct ? ' (' + rank + ' ' + myPct + '% − ' + PCT_RANK[cutPct] + ' ' + cutPct + '%)' : '');
+        tmbD.push(fmtPts(pts) + ' P × ' + how + ' × 0.51 × 4.60 = ' + fmtRM(payRM(pts, rt)));
+      });
+    }
+    item('tmb', 'Top Management Bonus', tmbRM, tmbD, { star: true, sub: myPct ? 'You: ' + rank + ' ' + myPct + '% · ' + FORMULA : '' });
+
+    // Firstline Bonus (10% of RP, roll-up through inactive first-liners)
+    var flRM = 0, flD = [];
+    if (!me.active) flD.push('Needs active FLC');
+    else if (!N[rootId].children.length) flD.push('No first-line TPs yet');
+    else {
+      var flN = 0, flMgr = 0, flRolled = 0, flBase = 0;
+      N[rootId].children.forEach(function (cid) {
+        var fc = info[cid];
+        if (fc.isMgr) { flMgr++; return; }
+        flN++; flBase += fc.rp;
+        if (!fc.autoshipActive) {
+          var st3 = N[cid].children.slice();
+          while (st3.length) {
+            var y = st3.pop(), fy = info[y];
+            if (fy.isMgr) continue;
+            flBase += fy.rp; flRolled++;
+            if (fy.autoshipActive) continue;  // stop below the first active-autoship TP
+            st3.push.apply(st3, N[y].children);
+          }
+        }
+      });
+      flRM = flBase * 0.10;
+      if (flN) flD.push(flN + ' first-line TP' + (flN > 1 ? 's' : '') + (flRolled ? ' (+' + flRolled + ' below)' : '') + ': 10% × ' + fmtRM(flBase) + ' = ' + fmtRM(flRM));
+      if (flMgr) flD.push({ muted: true, t: flMgr + ' Manager' + (flMgr > 1 ? 's' : '') + ' not counted', verify: true });
+    }
+    item('fl', 'Firstline Bonus', flRM, flD);
+
+    // Personal Rebate
+    var rbRM = 0, rbD = [];
+    if (ri < 1) rbD.push('Starts at Manager');
+    else if (me.rebate <= 0) rbD.push('No eligible purchases');
+    else { rbRM = me.rebate * 0.10; rbD.push('10% × ' + fmtRM(me.rebate) + ' = ' + fmtRM(rbRM)); }
+    item('rebate', 'Personal Rebate', rbRM, rbD);
+
+    // Top Retailer Bonus
+    var trPct = me.pts >= 5000 ? 5 : me.pts >= 2500 ? 3 : 0;
+    item('tr', 'Top Retailer Bonus', trPct ? payRM(me.pts, trPct) : 0, trPct ? [ps(me.pts, trPct)] : ['Needs 2,500 personal P']);
+
+    // Direct Sponsor Bonus (6-month autoship) and Onboarding Training Bonus (Quickstart) — one-time
+    var nQS = 0, nAS6 = 0;
+    N[rootId].children.forEach(function (c) { var t = N[c].type; if (t === 'qs') nQS++; if (t === 'as6') nAS6++; });
+    var spRM = me.active ? nAS6 * SPONSOR_AS6_EUR * EUR_RM : 0, obRM = me.active ? nQS * ONBOARDING_EUR * EUR_RM : 0;
+    item('sponsor', 'Direct Sponsor Bonus', spRM, [!me.active ? 'Needs active FLC' : nAS6 ? '6-month autoship (€25 × 4.60) × ' + nAS6 + ' = ' + fmtRM(spRM) : 'No direct 6-month autoship yet'], { oneTime: true });
+    item('onboarding', 'Onboarding Training Bonus', obRM, [!me.active ? 'Needs active FLC' : nQS ? 'Quick Start Set (€100 × 4.60) × ' + nQS + ' = ' + fmtRM(obRM) : 'No direct Quick Start Set yet'], { oneTime: true });
+
+    // Optional
+    if (tog.car) {
+      var cr = CAR[rank], cd = [], crm = 0;
+      if (!cr) cd.push('Starts at IMM');
+      else {
+        var legs = me.legCounts[RI[cr[2]]], eur = legs >= cr[4] ? cr[1] : legs >= cr[3] ? cr[0] : 0;
+        crm = eur * EUR_RM;
+        cd.push(eur ? rank + ', ' + legs + ' ' + cr[2] + ' legs: ' + eurT(eur) : rank + ': ' + legs + ' / ' + cr[3] + ' ' + cr[2] + ' legs — not yet');
+        
+      }
+      item('car', 'Car Bonus', crm, cd, { optional: true, sub: ['Based on confirmed rank', 'Can be accumulated for up to 24 months'] });
+    }
+    if (tog.pension) {
+      var pe = PENSION[rank], pd = [], prm = 0;
+      if (!pe) pd.push('Starts at IMM');
+      else { prm = pe / 2 * EUR_RM; pd.push('PM pays: ' + eurT(pe / 2)); }
+      item('pension', 'Pension Plan', prm, pd, { optional: true, sub: 'Paid into your pension plan, not cash' });
+    }
+    if (tog.fab) {
+      var fb = FAB[rank], fd = [], frm = 0;
+      if (!fb) fd.push(RI[rank] > RI.P ? 'Up to President only' : 'Starts at IMM');
+      else { frm = fb * EUR_RM; fd.push(rank + ': ' + eurT(fb)); }
+      item('fab', 'Fast Achievement Bonus', frm, fd, { optional: true, oneTime: true, sub: 'Needs confirmed rank' });
+    }
+
+    // display order agreed with the user; Top Retailer Bonus (not in that list) sits after TMB
+    var ORDER = ['sponsor', 'onboarding', 'fl', 'rebate', 'roy', 'tmb', 'tr', 'car', 'pension', 'fab'];
+    items.sort(function (a, b) { return ORDER.indexOf(a.key) - ORDER.indexOf(b.key); });
+    var monthly = 0, oneTime = 0;
+    items.forEach(function (it) { if (it.oneTime) oneTime += it.rm; else monthly += it.rm; });
+    return { rootId: rootId, rank: rank, rankIdx: ri, manual: !!opts.rankOverride, items: items, monthly: monthly, oneTime: oneTime, total: monthly + oneTime };
+  }
+
+  return {
+    POINT_EUR: POINT_EUR, EUR_RM: EUR_RM, RANKS: RANKS, RI: RI, RANK_NAMES: RANK_NAMES, LADDER: LADDER, TMB_PCT: TMB_PCT, ROY: ROY, PKG: PKG,
+    NO_REBATE: NO_REBATE, POINTS_ONLY: POINTS_ONLY, CAR: CAR, PENSION: PENSION, FAB: FAB,
+    fmtPts: fmtPts, fmtRM: fmtRM, payRM: payRM, personal: personal,
+    newTree: newTree, newNode: newNode, addChild: addChild, removeDownline: removeDownline, removeNode: removeNode, generateWide: generateWide,
+    tmbPctFor: tmbPctFor, computeTree: computeTree, computeIncome: computeIncome, nextRank: nextRank, nextGoal: nextGoal
+  };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+</script>
+
+<script id="app">
+(function () {
+  'use strict';
+  var E = Engine;
+  var RANK_COLORS = { TP: '#c2dcff', M: '#7fb3f5', SM: '#6dd3c0', MM: '#8fd18a', IMM: '#f2c766', VP: '#f29e6d', EVP: '#ef7b8f', P: '#c88ee8', SP: '#9b8cf0', GP: '#e0b84a', PP: '#b8c4d6', CL: '#2f4f8f' };
+  var WHITE_TEXT = { CL: true };
+  var ITEM_COLORS = { roy: '#ffd36e', tmb: '#7ef0c9', fl: '#ffffff', rebate: '#c9b6ff', tr: '#ffb199', sponsor: '#9ad8ff', onboarding: '#ffa8c8', car: '#ffe9a8', pension: '#d0f0ff', fab: '#ffc2e0' };
+  var PKG_DOT = { tp: ['var(--tp)', 'TP', ''], as3: ['var(--as3)', '3M', '#fff'], as6: ['var(--as6)', '6M', '#fff'], qs: ['var(--qs)', 'QS', '#fff'] };
+  // Price list 2026, effective 1 Nov 2026, West Malaysia (single products) + 5+1 / BA Set / Action Pack sheet.
+  // BA Sets and Action Packs have no retail price in the sheet (rp: null) — RM is typed per line.
+  var CATALOGUE = [
+    { code: "9700160", name: "Activize Oxyplus + Basic + Restorate Citrus", cat: "Single products", grp: "Nutrition", pts: 106, rp: 822.5 },
+    { code: "9700732", name: "Powercocktail + Restorate Citrus", cat: "Single products", grp: "Nutrition", pts: 106, rp: 822.5 },
+    { code: "0708054", name: "FitLine Activize Oxyplus (175g)", cat: "Single products", grp: "Nutrition", pts: 33, rp: 221.25 },
+    { code: "0702037", name: "FitLine Restorate Citrus (30x6.7g)", cat: "Single products", grp: "Nutrition", pts: 18, rp: 157.5 },
+    { code: "0702058", name: "FitLine Restorate Exotic (30x6.7g)", cat: "Single products", grp: "Nutrition", pts: 18, rp: 157.5 },
+    { code: "0705066", name: "FitLine Basics (30x12g)", cat: "Single products", grp: "Nutrition", pts: 58, rp: 443.75 },
+    { code: "0705067", name: "FitLine Powercocktail (30x15g)", cat: "Single products", grp: "Nutrition", pts: 91, rp: 665 },
+    { code: "0701046", name: "FitLine ProShape All-In-1 Mousse au Chocolate (420g)", cat: "Single products", grp: "Nutrition", pts: 21, rp: 233.75 },
+    { code: "0701047", name: "FitLine ProShape All-In-1 Bourbon Vanilla (420g)", cat: "Single products", grp: "Nutrition", pts: 21, rp: 233.75 },
+    { code: "0701050", name: "FitLine ProShape All-In-1 Wildberry (420g)", cat: "Single products", grp: "Nutrition", pts: 21, rp: 233.75 },
+    { code: "0702083", name: "FitLine DDrink (14x7g)", cat: "Single products", grp: "Nutrition", pts: 26, rp: 233.75 },
+    { code: "0703009", name: "FitLine Isotonic Electrolyte Drink (15x30g)", cat: "Single products", grp: "Nutrition", pts: 38, rp: 278.75 },
+    { code: "0705053", name: "FitLine Generation 50+ (30x5g)", cat: "Single products", grp: "Nutrition", pts: 82, rp: 652.5 },
+    { code: "0705068", name: "FitLine Powercocktail Junior (210g)", cat: "Single products", grp: "Nutrition", pts: 26, rp: 236.25 },
+    { code: "0707013", name: "FitLine Zellschutz Antioxy (450g)", cat: "Single products", grp: "Nutrition", pts: 41, rp: 293.75 },
+    { code: "0709006", name: "FitLine Schlanktee (100g)", cat: "Single products", grp: "Nutrition", pts: 8, rp: 83.75 },
+    { code: "0709028", name: "FitLine BT (195g)", cat: "Single products", grp: "Nutrition", pts: 41, rp: 338.75 },
+    { code: "0709031", name: "FitLine Whey (750g)", cat: "Single products", grp: "Nutrition", pts: 22, rp: 320 },
+    { code: "0709040", name: "FitLine Men+ (150g)", cat: "Single products", grp: "Nutrition", pts: 41, rp: 350 },
+    { code: "0709048", name: "FitLine C-Balance (30x5g)", cat: "Single products", grp: "Nutrition", pts: 29, rp: 252.5 },
+    { code: "0709055", name: "FitLine microSolve IB5 (25ml)", cat: "Single products", grp: "Nutrition", pts: 26, rp: 210 },
+    { code: "0709062", name: "FitLine Women+ (150g)", cat: "Single products", grp: "Nutrition", pts: 41, rp: 347.5 },
+    { code: "0712021", name: "FitLine microSolve SOY+ (100ml)", cat: "Single products", grp: "Nutrition", pts: 41, rp: 431.25 },
+    { code: "0712053", name: "FitLine microSolve Hair+ (125ml)", cat: "Single products", grp: "Nutrition", pts: 36, rp: 272.5 },
+    { code: "0712062", name: "FitLine microSolve+ L-Tein (30ml)", cat: "Single products", grp: "Nutrition", pts: 24, rp: 241.25 },
+    { code: "0712063", name: "FitLine microSolve+ DUO (36ml)", cat: "Single products", grp: "Nutrition", pts: 52, rp: 477.5 },
+    { code: "0712066", name: "FitLine microSolve+ QPlus (30ml)", cat: "Single products", grp: "Nutrition", pts: 27, rp: 281.25 },
+    { code: "0712067", name: "FitLine microSolve+ O3 (51ml)", cat: "Single products", grp: "Nutrition", pts: 27, rp: 258.75 },
+    { code: "0116050", name: "FitLine Ultimate Young (15ml)", cat: "Single products", grp: "Cosmetics", pts: 72, rp: 500 },
+    { code: "0116121", name: "FitLine Brightening 4ever (50ml)", cat: "Single products", grp: "Cosmetics", pts: 52, rp: 433.75 },
+    { code: "0116007", name: "FitLine Skin Tonic (200ml)", cat: "Single products", grp: "Cosmetics", pts: 23, rp: 166.25 },
+    { code: "0116127", name: "FitLine Skin Cleansing Lotion (200ml)", cat: "Single products", grp: "Cosmetics", pts: 23, rp: 172.5 },
+    { code: "0116081", name: "FitLine Skin Cleansing Foam Young Care (150ml)", cat: "Single products", grp: "Cosmetics", pts: 10, rp: 141.25 },
+    { code: "0116082", name: "FitLine Skin Balancing Cream Young Care (50ml)", cat: "Single products", grp: "Cosmetics", pts: 12, rp: 168.75 },
+    { code: "0116084", name: "FitLine Skin Hydrating-shot Mask (4x25g)", cat: "Single products", grp: "Cosmetics", pts: 41, rp: 300 },
+    { code: "0116093", name: "FitLine Skin Eye Care (15ml)", cat: "Single products", grp: "Cosmetics", pts: 46, rp: 303.75 },
+    { code: "0116116", name: "FitLine Skin Activize Serum (30ml)", cat: "Single products", grp: "Cosmetics", pts: 41, rp: 298.75 },
+    { code: "0116041", name: "FitLine MED Q10 Oxy Repair Intensive (15ml)", cat: "Single products", grp: "Cosmetics", pts: 52, rp: 351.25 },
+    { code: "0116070", name: "FitLine MED Q10 Oxy Repair Hand (75ml)", cat: "Single products", grp: "Cosmetics", pts: 8, rp: 75 },
+    { code: "0116076", name: "FitLine MED microSolve Hair+ (100ml)", cat: "Single products", grp: "Cosmetics", pts: 36, rp: 252.5 },
+    { code: "0116101", name: "FitLine MED CC Cell Lotion (125ml)", cat: "Single products", grp: "Cosmetics", pts: 29, rp: 181.25 },
+    { code: "0116123", name: "FitLine MED Dental+ (75ml)", cat: "Single products", grp: "Cosmetics", pts: 5, rp: 40 },
+    { code: "0116221", name: "FitLine Brightening 4ever Light (50ml)", cat: "Single products", grp: "Cosmetics", pts: 52, rp: 400 },
+    { code: "0116222", name: "FitLine Dark Spot Corrector (30ml)", cat: "Single products", grp: "Cosmetics", pts: 50, rp: 370 },
+    { code: "0116224", name: "FitLine 4ever Overnight Light (50ml)", cat: "Single products", grp: "Cosmetics", pts: 52, rp: 400 },
+    { code: "9116549", name: "FitLine Ultimate Young Brightening 4ever", cat: "Single products", grp: "Cosmetics", pts: 124, rp: 933.75 },
+    { code: "9708007", name: "Activize Oxyplus 5+1", cat: "5+1", grp: "", pts: 144, rp: 1106.25 },
+    { code: "9702086", name: "Restorate Exotic 5+1", cat: "5+1", grp: "", pts: 75, rp: 787.5 },
+    { code: "9702076", name: "Restorate Sachet 5+1", cat: "5+1", grp: "", pts: 75, rp: 787.5 },
+    { code: "9709107", name: "BT (Collagen) 5+1", cat: "5+1", grp: "", pts: 190, rp: 1693.75 },
+    { code: "9709139", name: "C-Balance 5+1", cat: "5+1", grp: "", pts: 126, rp: 1262.5 },
+    { code: "9702122", name: "DDrink 5+1", cat: "5+1", grp: "", pts: 110, rp: 1168.75 },
+    { code: "9703032", name: "Fitness Drink 5+1", cat: "5+1", grp: "", pts: 166, rp: 1393.75 },
+    { code: "9705110", name: "Generation 50+ 5+1", cat: "5+1", grp: "", pts: 360, rp: 3262.5 },
+    { code: "9709143", name: "IB5 (+K2) 5+1", cat: "5+1", grp: "", pts: 113, rp: 1050 },
+    { code: "9712127", name: "Isoflavon 5+1", cat: "5+1", grp: "", pts: 175, rp: 2156.25 },
+    { code: "9709040", name: "Men+ 5+1", cat: "5+1", grp: "", pts: 180, rp: 1750 },
+    { code: "9705023", name: "Powercocktail Junior 5+1", cat: "5+1", grp: "", pts: 110, rp: 1181.25 },
+    { code: "9709189", name: "Women+ 5+1", cat: "5+1", grp: "", pts: 180, rp: 1737.5 },
+    { code: "9707049", name: "Zellschutz Antioxy ORANGE 5+1", cat: "5+1", grp: "", pts: 180, rp: 1468.75 },
+    { code: "9712247", name: "O3 MicroSolve+ 5+1", cat: "5+1", grp: "", pts: 117, rp: 1293.75 },
+    { code: "9712243", name: "DUO MicroSolve+ 5+1", cat: "5+1", grp: "", pts: 225, rp: 2387.5 },
+    { code: "9712248", name: "QPlus MicroSolve+ 5+1", cat: "5+1", grp: "", pts: 117, rp: 1406.25 },
+    { code: "9712089", name: "L-Tein MicroSolve+ 5+1", cat: "5+1", grp: "", pts: 103.5, rp: 1206.25 },
+    { code: "9116288", name: "FitLine Brightening 4ever 5+1", cat: "5+1", grp: "", pts: 225, rp: 2168.75 },
+    { code: "9116553", name: "FitLine Men 2-in-1 Shaving Cream 5+1 - LE", cat: "5+1", grp: "", pts: 45, rp: 550 },
+    { code: "9116554", name: "FitLine Men 2-in-1 Showergel 5+1 - LE", cat: "5+1", grp: "", pts: 45, rp: 500 },
+    { code: "9116499", name: "FitLine skin Activize Serum 5+1", cat: "5+1", grp: "", pts: 180, rp: 1493.75 },
+    { code: "9116447", name: "FitLine Skin Hydrating Shot-Mask 5+1", cat: "5+1", grp: "", pts: 200, rp: 1500 },
+    { code: "9116204", name: "FitLine Ultimate Young 5+1", cat: "5+1", grp: "", pts: 315, rp: 2500 },
+    { code: "97001121", name: "BA SET (Optimal Set x5)", cat: "BA Sets", grp: "", pts: 500, rp: null },
+    { code: "9700815", name: "BA SET (Power Cocktail Set x5)", cat: "BA Sets", grp: "", pts: 500, rp: null },
+    { code: "97001122", name: "Action Pack A (Optimal Set x 5)", cat: "Action Packs", grp: "", pts: 500, rp: null },
+    { code: "97001123", name: "Action Pack B (PowerCocktail Set x 5)", cat: "Action Packs", grp: "", pts: 500, rp: null },
+    { code: 'AISS', name: "FitLine AI Scanner Starter Set", cat: "Starter Sets", grp: "Starter Set", pts: 450, rp: 3310, memberPrice: 2648, noCode: true }
+  ];
+  var CATS = ['All', 'Single products', '5+1', 'BA Sets', 'Action Packs'];
+  var DRAW_LIMIT = 600, DRAW_DEPTH = 3, MAX_PEOPLE = 25000;
+  var DX = 66, DY = 124, PAD = 60;
+
+  var S = { tree: E.newTree('as6'), sel: 'you', zoom: 1, toggles: {}, ot: {}, info: null, res: null };
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nm(id) { var n = S.tree.nodes[id]; return n ? (id === 'you' ? 'You' : (n.name || id)) : ''; }
+  function rankDot(r, size) { return '<i style="background:' + RANK_COLORS[r] + ';color:' + (WHITE_TEXT[r] ? '#fff' : '#1d2b45') + (size ? ';width:' + size + 'px;height:' + size + 'px' : '') + '">' + r + '</i>'; }
+  function yn(b) { return '<span class="pill ' + (b ? 'yes' : 'no') + '">' + (b ? 'Yes' : 'No') + '</span>'; }
+
+  // ---------- calc ----------
+  function recalc() {
+    S.info = E.computeTree(S.tree);
+    S.res = E.computeIncome(S.tree, S.info, 'you', { toggles: S.toggles });  // rank is always auto-detected
+  }
+  // ---------- undo / redo (snapshots of the tree, typing is grouped) ----------
+  var H = { list: [], i: -1, timer: null, max: 25 };
+  function snap() { return JSON.stringify(S.tree); }
+  function recordNow() {
+    clearTimeout(H.timer); H.timer = null;
+    var j = snap(); if (H.list[H.i] === j) return;
+    H.list = H.list.slice(0, H.i + 1); H.list.push(j);
+    if (H.list.length > H.max) H.list.shift();
+    H.i = H.list.length - 1; histButtons();
+  }
+  function record() { clearTimeout(H.timer); H.timer = setTimeout(recordNow, 500); }
+  function histButtons() { $('undoBtn').disabled = H.i <= 0; $('redoBtn').disabled = H.i >= H.list.length - 1; }
+  function go(step) {
+    if (H.timer) recordNow();
+    var k = H.i + step; if (k < 0 || k >= H.list.length) return;
+    H.i = k; S.tree = JSON.parse(H.list[k]);
+    if (!S.tree.nodes[S.sel]) { S.sel = 'you'; S.panelOpen = false; }
+    refresh(true); renderEditor($('youEditor'), 'you'); renderSelPanel(); renderTarget(); histButtons();
+  }
+  $('undoBtn').addEventListener('click', function () { go(-1); });
+  $('redoBtn').addEventListener('click', function () { go(1); });
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
+    if (typing) return;
+    var k = (e.key || '').toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); go(-1); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); go(1); }
+  });
+  // refresh(): click actions are recorded at once; refresh('typing') groups keystrokes; refresh(true) = from undo/redo
+  function refresh(mode) {
+    if (mode === 'typing') record(); else if (mode !== true) recordNow();
+    recalc(); renderTree(); renderPkgs(); renderTarget(); renderDupStat(); renderSelBar(); renderSummary(); renderBonus(); renderGoal(); renderSelSummary(); renderClearBtn();
+  }
+
+  // ---------- step 1 ----------
+  function renderPkgs() {
+    var cur = S.tree.nodes.you.type;
+    $('youPkgs').innerHTML = Object.keys(E.PKG).map(function (k) {
+      var p = E.PKG[k], d = PKG_DOT[k];
+      var sub = k === 'tp' ? 'No autoship · no FLC' : k === 'qs' ? '500 P' : '106 P / month';
+      return '<button class="pkg' + (cur === k ? ' on' : '') + '" data-pkg="' + k + '"><span class="dot' + (k === 'qs' ? ' tri' : '') + '" style="background:' + d[0] + ';color:' + (d[2] || '#1d2b45') + '">' + d[1] + '</span><b>' + esc(p.label.replace(' (no autoship)', '')) + '</b><small>' + sub + '</small></button>';
+    }).join('');
+  }
+  $('youPkgs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pkg]'); if (!b) return;
+    S.tree.nodes.you.type = b.getAttribute('data-pkg'); refresh(); renderEditor($('youEditor'), 'you');
+  });
+
+  // ---------- step 2 ----------
+  function levels(rootId) { // TPs grouped by depth below rootId
+    var out = [[rootId]], N = S.tree.nodes;
+    while (true) { var nx = []; out[out.length - 1].forEach(function (id) { nx.push.apply(nx, N[id].children); }); if (!nx.length) break; out.push(nx); }
+    return out;
+  }
+  S.lvMode = 'add';
+  function qbNums() {
+    var n = Math.max(1, Math.min(10, parseInt($('dupN').value, 10) || 1)), L = parseInt($('dupL').value, 10) || 1, per = [], tot = 0;
+    for (var i = 1; i <= L; i++) { per.push(Math.pow(n, i)); tot += Math.pow(n, i); }
+    var t = S.sel, have = S.info[t].count - 1, mode = have ? S.lvMode : 'replace';
+    var lv = levels(t), bottom = mode === 'add' ? lv[lv.length - 1] : [t];
+    var adds = tot * bottom.length, after = S.info.you.count - 1 - (mode === 'replace' ? have : 0) + adds;
+    return { n: n, L: L, per: per, total: tot, target: t, have: have, mode: mode, bottom: bottom, depth: lv.length - 1, adds: adds, after: after };
+  }
+  function renderDupStat() {
+    var q = qbNums(), over = q.after > MAX_PEOPLE, who = nm(q.target), sum = q.per.length > 1 ? q.per.map(function (v) { return v.toLocaleString('en-US'); }).join(' + ') + ' = ' : '';
+    $('lvMode').hidden = !q.have;
+    Array.prototype.forEach.call(document.querySelectorAll('#lvMode .tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === q.mode); });
+    var txt;
+    if (q.mode === 'add') txt = 'Each of the <b>' + q.bottom.length.toLocaleString('en-US') + '</b> TPs on the bottom level gets ' + sum + q.total.toLocaleString('en-US') + ' → <b>' + q.adds.toLocaleString('en-US') + ' new TPs</b>';
+    else txt = sum + '<b>' + q.total.toLocaleString('en-US') + ' TPs</b> under ' + esc(who) + (q.have ? ' (replaces ' + q.have.toLocaleString('en-US') + ')' : '');
+    $('dupStat').innerHTML = over ? '<span style="color:var(--danger)">That makes ' + q.after.toLocaleString('en-US') + ' TPs in total. The limit is ' + MAX_PEOPLE.toLocaleString('en-US') + ' — try fewer levels.</span>' : txt;
+    $('dupBuild').textContent = q.mode === 'add' ? '+ Add ' + q.L + ' level' + (q.L > 1 ? 's' : '') + ' below ' + who + '\'s team' : q.have ? 'Replace ' + who + '\'s team' : 'Build under ' + who;
+    $('dupBuild').disabled = over;
+  }
+  $('lvMode').addEventListener('click', function (e) { var b = e.target.closest('[data-mode]'); if (b) { S.lvMode = b.getAttribute('data-mode'); renderDupStat(); } });
+  S.team = 'levels'; S.oneType = 'as6';
+  function setTeamTab(t) {
+    S.team = t;
+    Array.prototype.forEach.call(document.querySelectorAll('#teamTabs .tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-team') === t); });
+    $('dupBox').hidden = t !== 'levels'; $('oneBox').hidden = t !== 'one';
+  }
+  $('teamTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-team]'); if (b) setTeamTab(b.getAttribute('data-team')); });
+  function oneN() { return Math.max(1, Math.min(500, parseInt($('oneN').value, 10) || 1)); }
+  function renderTarget() {
+    $('targetBox').innerHTML = $('targetBox2').innerHTML = esc(nm(S.sel)) + (S.sel !== 'you' ? ' <a href="#" class="backYou" title="Back to You">×</a>' : '');
+    var n = oneN();
+    $('oneAdd').textContent = '+ Add ' + n + ' TP' + (n > 1 ? 's' : '') + ' under ' + nm(S.sel);
+  }
+  ['targetBox', 'targetBox2'].forEach(function (k) { $(k).addEventListener('click', function (e) { if (e.target.classList.contains('backYou')) { e.preventDefault(); select('you'); } }); });
+  $('oneMinus').addEventListener('click', function () { $('oneN').value = Math.max(1, oneN() - 1); renderTarget(); });
+  $('onePlus').addEventListener('click', function () { $('oneN').value = Math.min(500, oneN() + 1); renderTarget(); });
+  $('oneN').addEventListener('input', renderTarget);
+  $('oneAdd').addEventListener('click', function () { add(S.oneType, S.sel, oneN()); });
+  ['dupN', 'dupL'].forEach(function (k) { $(k).addEventListener('input', renderDupStat); $(k).addEventListener('change', renderDupStat); });
+  $('dupBuild').addEventListener('click', function () {
+    var q = qbNums(), type = $('dupType').value, t = q.target, who = nm(t);
+    function done() { S.sel = t; S.fitNext = true; refresh(); renderSelPanel(); }
+    if (q.mode === 'add') { q.bottom.forEach(function (id) { E.generateWide(S.tree, id, q.n, q.L, type); }); done(); return; }
+    function build() { E.removeDownline(S.tree, t); E.generateWide(S.tree, t, q.n, q.L, type); done(); }
+    if (q.have) askConfirm('Replace ' + who + '\'s team?', 'This removes the ' + q.have.toLocaleString('en-US') + ' TPs under ' + who + ' and builds ' + q.total.toLocaleString('en-US') + ' new TPs.', build);
+    else build();
+  });
+  function add(type, parentId, n) {
+    parentId = parentId || S.sel; n = n || 1;
+    for (var i = 0; i < n; i++) E.addChild(S.tree, parentId, type);
+    refresh();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pitem'), function (el) {
+    el.addEventListener('click', function () {
+      S.oneType = el.getAttribute('data-type');
+      Array.prototype.forEach.call(document.querySelectorAll('.pitem'), function (x) { x.classList.toggle('on', x === el); });
+    });
+    el.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', el.getAttribute('data-type')); e.dataTransfer.effectAllowed = 'copy'; });
+  });
+  function renderClearBtn() { $('clearBtn').textContent = S.sel === 'you' ? 'Clear whole tree' : 'Clear downline of ' + nm(S.sel); }
+  $('clearBtn').addEventListener('click', function () {
+    var id = S.sel;
+    if (id === 'you') askConfirm('Clear the whole tree?', 'This removes every TP under You. Your own package and personal sales are kept.', function () { E.removeDownline(S.tree, 'you'); S.zoom = 1; refresh(); });
+    else askConfirm('Clear this downline?', 'This removes every TP under ' + nm(id) + '. ' + nm(id) + ' stays in the tree.', function () { E.removeDownline(S.tree, id); refresh(); });
+  });
+
+  // ---------- tree ----------
+  function layout() {
+    var N = S.tree.nodes, total = S.info.you.count, limit = total > DRAW_LIMIT ? DRAW_DEPTH : Infinity;
+    var pos = {}, leaf = 0, maxD = 0;
+    function walk(id, d) {
+      var kids = d < limit ? N[id].children : [];
+      if (d > maxD) maxD = d;
+      if (!kids.length) { pos[id] = { x: leaf++ * DX, y: d * DY, hidden: N[id].children.length ? S.info[id].count - 1 : 0 }; return; }
+      for (var i = 0; i < kids.length; i++) walk(kids[i], d + 1);
+      pos[id] = { x: (pos[kids[0]].x + pos[kids[kids.length - 1]].x) / 2, y: d * DY, hidden: 0 };
+    }
+    walk('you', 0);
+    return { pos: pos, w: Math.max(1, leaf) * DX, h: (maxD + 1) * DY, truncated: limit !== Infinity, total: total };
+  }
+  function label(id) { // custom name only (default "TP n" names are not repeated under the circle)
+    if (id === 'you') return '';
+    var n = S.tree.nodes[id], v = String(n.name || '').trim();
+    if (!v || v === 'TP ' + id.slice(1)) return '';
+    return v.length > 12 ? v.slice(0, 11) + '…' : v;
+  }
+  function bottomOf(id) { return 23 + (label(id) ? 15 : 0) + (S.info[id].flc ? 15 : 0) + 18; }
+  function renderTree() {
+    var L = layout(), N = S.tree.nodes, W = L.w + PAD * 2, H = L.h + PAD + 20;
+    var edges = [], nodes = [];
+    Object.keys(L.pos).forEach(function (id) {
+      var p = L.pos[id], n = N[id], f = S.info[id], x = p.x + PAD, y = p.y + PAD;
+      if (n.parent && L.pos[n.parent]) {
+        var pp = L.pos[n.parent], px = pp.x + PAD, py = pp.y + PAD, mid = y - 34;
+        // straight connector: down from parent, across, down to child
+        edges.push('<path class="edge" d="M' + px + ' ' + (py + bottomOf(n.parent)) + ' V' + mid + ' H' + x + ' V' + (y - 24) + '"/>');
+      }
+      var rank = id === 'you' ? S.res.rank : f.rank, fill = RANK_COLORS[rank], tc = WHITE_TEXT[rank] ? '#fff' : '#1d2b45';
+      var g = '<g class="node' + (id === S.sel ? ' sel' : '') + '" data-id="' + id + '" transform="translate(' + x + ',' + y + ')">' +
+        '<title>' + esc(nm(id)) + ' — ' + esc(E.RANK_NAMES[rank]) + ' — ' + E.fmtPts(f.pts) + ' points' + (f.flc ? (f.active ? ' — active FLC' : ' — FLC, not active') : '') + '</title>' +
+        '<circle class="c" r="23" fill="' + fill + '"' + (id === 'you' && S.res.manual ? ' stroke-dasharray="4 3"' : '') + '/>' +
+        '<text class="rk" y="4.5" fill="' + tc + '">' + rank + '</text>';
+      var lb = label(id), oy = 27;
+      if (lb) { g += '<text class="nmt" y="38">' + esc(lb) + '</text>'; oy = 43; }
+      var ty = oy + 11;
+      if (f.flc) { g += '<rect x="-14" y="' + oy + '" width="28" height="13" rx="6.5" fill="' + (f.active ? '#2a9d6f' : '#9aa8bd') + '"/><text x="0" y="' + (oy + 9.5) + '" style="font-size:8.5px;font-weight:900" fill="#fff">FLC</text>'; ty = oy + 26; }
+      g += '<text class="pt" y="' + ty + '">' + E.fmtPts(f.pts) + ' P</text>';
+      if (id === 'you') g += '<text class="you" y="-31">YOU</text>';
+      if (p.hidden) g += '<text class="more" y="' + (ty + 13) + '">+' + p.hidden.toLocaleString('en-US') + ' more</text>';
+      nodes.push(g + '</g>');
+    });
+    var cv = $('canvas'), z = S.zoom;
+    if (S.fitNext) { S.fitNext = false; z = S.zoom = fitZoom(W, H, 0.5); }
+    var cw = cv.clientWidth || 0, ch = cv.clientHeight || 0;
+    var sw = Math.max(W * z, cw), TOPGAP = 48, sh = Math.max(H * z + TOPGAP, ch), ox = (sw - W * z) / 2;
+    var scrollL = cv.scrollLeft, scrollT = cv.scrollTop;
+    cv.innerHTML = '<svg id="treeSvg" width="' + sw + '" height="' + sh + '" xmlns="http://www.w3.org/2000/svg"><g transform="translate(' + ox + ',' + TOPGAP + ') scale(' + z + ')">' + edges.join('') + nodes.join('') + '</g></svg>' +
+      (L.truncated ? '<div class="trunc">Showing the first ' + DRAW_DEPTH + ' levels of ' + L.total.toLocaleString('en-US') + ' TPs. Calculations use every TP.</div>' : '') +
+      (L.total === 1 ? '<div class="empty">Your structure is empty.<br>Use <b>My Team</b> on the left to add your first TPs.</div>' : '');
+    $('zoomPct').textContent = Math.round(z * 100) + '%';
+    if (S.centerRoot) { S.centerRoot = false; cv.scrollLeft = Math.max(0, ox + (L.pos.you.x + PAD) * z - cw / 2); cv.scrollTop = 0; }
+    else { cv.scrollLeft = scrollL; cv.scrollTop = scrollT; }
+    S.lastW = W; S.lastH = H;
+  }
+  function fitZoom(W, H, minZ) {
+    var cv = $('canvas'), cw = cv.clientWidth, ch = cv.clientHeight;
+    S.centerRoot = true;
+    if (!cw || !ch) return 1;
+    return Math.max(minZ || 0.2, Math.min(1.2, (cw - 30) / W, (ch - 30) / H));
+  }
+  function setZoom(z) { S.zoom = Math.max(0.2, Math.min(2.5, z)); renderTree(); }
+  $('zoomIn').addEventListener('click', function () { setZoom(S.zoom * 1.2); });
+  $('zoomOut').addEventListener('click', function () { setZoom(S.zoom / 1.2); });
+  $('zoomFit').addEventListener('click', function () { S.zoom = fitZoom(S.lastW, S.lastH); renderTree(); });
+  var cv = $('canvas');
+  cv.addEventListener('wheel', function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); setZoom(S.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); }, { passive: false });
+  function nodeFrom(t) { while (t && t !== cv) { if (t.getAttribute && t.getAttribute('data-id')) return t; t = t.parentNode; } return null; }
+  // pan by dragging the background
+  var pan = null;
+  cv.addEventListener('mousedown', function (e) { if (nodeFrom(e.target) || e.button !== 0) return; pan = { x: e.clientX, y: e.clientY, l: cv.scrollLeft, t: cv.scrollTop, moved: false }; cv.classList.add('panning'); });
+  window.addEventListener('mousemove', function (e) { if (!pan) return; var dx = e.clientX - pan.x, dy = e.clientY - pan.y; if (Math.abs(dx) + Math.abs(dy) > 3) pan.moved = true; cv.scrollLeft = pan.l - dx; cv.scrollTop = pan.t - dy; });
+  window.addEventListener('mouseup', function () { if (pan) { cv.classList.remove('panning'); pan = null; } });
+  cv.addEventListener('click', function (e) { var g = nodeFrom(e.target); if (g) select(g.getAttribute('data-id')); });
+  cv.addEventListener('dragover', function (e) {
+    e.preventDefault(); cv.classList.add('dragover');
+    var g = nodeFrom(e.target);
+    Array.prototype.forEach.call(cv.querySelectorAll('.node.drop'), function (x) { if (x !== g) x.classList.remove('drop'); });
+    if (g) g.classList.add('drop');
+  });
+  cv.addEventListener('dragleave', function () { cv.classList.remove('dragover'); });
+  cv.addEventListener('drop', function (e) {
+    e.preventDefault(); cv.classList.remove('dragover');
+    var type = e.dataTransfer.getData('text/plain'); if (!E.PKG[type]) return;
+    var g = nodeFrom(e.target); add(type, g ? g.getAttribute('data-id') : S.sel);
+  });
+  window.addEventListener('resize', function () { renderTree(); });
+
+  // ---------- selected person panel ----------
+  function select(id) {
+    if (!S.tree.nodes[id]) id = 'you';
+    if (id !== S.sel) { S.panelOpen = false; S.lvMode = 'add'; }
+    S.sel = id; renderTree(); renderTarget(); renderDupStat(); renderClearBtn(); renderSelBar(); renderSelPanel();
+  }
+  function renderSelBar() {
+    var b = $('selBar'), id = S.sel, f = S.info[id];
+    if (id === 'you' || !f || S.panelOpen) { b.classList.remove('open'); return; }
+    b.innerHTML = '<span class="who">' + rankDot(f.rank) + esc(nm(id)) + ' · ' + E.fmtPts(f.pts) + ' P</span>' +
+      '<button class="btn" data-act="openSel">Edit details</button><button class="btn" data-act="viewBd">View income</button>' +
+      '<button class="x" data-act="closeSel" title="Deselect" style="color:var(--muted)">×</button>';
+    b.classList.add('open');
+  }
+  function renderSelPanel() {
+    var p = $('selPanel'), id = S.sel;
+    if (id === 'you' || !S.tree.nodes[id] || !S.panelOpen) { p.classList.remove('open'); p.innerHTML = ''; renderSelBar(); return; }
+    var n = S.tree.nodes[id];
+    p.innerHTML = '<h4><span>' + esc(nm(id)) + '</span><button class="x" data-act="hideSel" title="Close" style="color:var(--muted)">×</button></h4>' +
+      '<div class="why" id="selSummary"></div>' +
+      '<div data-node="' + id + '" id="selEditor"></div>' +
+      '<div class="row2"><button class="btn primary" data-act="viewBd">View this TP\'s income breakdown</button><button class="btn danger" data-act="delNode">Remove TP</button></div>';
+    p.classList.add('open');
+    renderEditor($('selEditor'), id);
+    renderSelSummary();
+  }
+  function renderSelSummary() {
+    var el = $('selSummary'); if (!el) return;
+    var f = S.info[S.sel]; if (!f) return;
+    el.innerHTML = '<b>' + esc(E.RANK_NAMES[f.rank]) + '</b>' + (f.isMgr ? ' — ' + esc(f.reason) : '') +
+      '<br>' + E.fmtPts(f.pts) + ' P · ' + E.fmtRM(f.rp || 0) + ' · FLC ' + yn(f.flc) + ' · Active ' + yn(f.active) +
+      '<br>Downline ' + (f.count - 1).toLocaleString('en-US') + ' · structure ' + E.fmtPts(f.subVol) + ' P';
+  }
+
+  // ---------- shared person editor ----------
+  function catOptions(sel) { return CATS.map(function (c) { return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join(''); }
+  function matches(cat, q) {
+    q = String(q || '').trim().toLowerCase();
+    var words = q ? q.split(/\s+/) : [];
+    return CATALOGUE.filter(function (p) {
+      if (cat && cat !== 'All' && p.cat !== cat) return false;
+      var hay = (p.name + ' ' + p.code + ' ' + p.cat + ' ' + (p.grp || '')).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) >= 0; });
+    });
+  }
+  S.salesTab = {}; S.salesCat = {};
+  function showList(input) {
+    var box = input.closest('[data-node]'), id = box.getAttribute('data-node'), list = box.querySelector('.plist'), q = input.value;
+    var m = matches(S.salesCat[id] || 'All', q), h = m.slice(0, 40).map(function (p) {
+      return '<div class="opt" data-pick="' + esc(p.code) + '"><b>' + esc(p.name) + '</b><small>' + esc(p.grp || p.cat) + (p.noCode ? '' : ' · ' + esc(p.code)) + (p.pts != null ? ' · ' + p.pts + ' P' : '') + (p.rp != null ? ' · ' + E.fmtRM(p.rp) : '') + '</small></div>';
+    }).join('');
+    if (!m.length) h = '<div class="opt none">No match for “' + esc(q) + '”</div>';
+    if (q.trim()) h += '<div class="opt custom" data-custom="1">+ Add “' + esc(q.trim()) + '” as my own item</div>';
+    list.innerHTML = h; list.classList.add('open');
+  }
+  function hideLists() { Array.prototype.forEach.call(document.querySelectorAll('.plist.open'), function (l) { l.classList.remove('open'); }); }
+  document.addEventListener('focusin', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-lf') === 'search') { hideLists(); showList(e.target); } });
+  document.addEventListener('mousedown', function (e) {
+    var opt = e.target.closest && e.target.closest('.opt');
+    if (!opt) { if (!(e.target.closest && e.target.closest('.pick'))) hideLists(); return; }
+    e.preventDefault();
+    if (opt.classList.contains('none')) return;
+    var box = opt.closest('[data-node]'), id = box.getAttribute('data-node'), n = S.tree.nodes[id];
+    if (opt.getAttribute('data-pick')) {
+      var p = findProd(opt.getAttribute('data-pick')), ex = n.lines.filter(function (l) { return l.code === p.code; })[0];
+      if (ex) ex.qty = (+ex.qty || 0) + 1;
+      else n.lines.push({ cat: p.cat, code: p.code, name: p.name, qty: 1, ptsEach: p.pts || 0, rpEach: E.POINTS_ONLY[p.code] ? 0 : (p.rp || 0) });
+    } else n.lines.push({ cat: 'Own item', code: '', name: box.querySelector('[data-lf="search"]').value.trim(), qty: 1, ptsEach: 0, rpEach: 0 });
+    refresh(); renderEditor(box, id);
+  });
+  function findProd(code) { code = String(code || '').trim(); for (var i = 0; i < CATALOGUE.length; i++) if (CATALOGUE[i].code === code) return CATALOGUE[i]; return null; }
+  function renderEditor(box, id) {
+    var n = S.tree.nodes[id], isYou = id === 'you', h = '';
+    var tab = S.salesTab[id] || (n.lines.length && !n.manualPts && !n.retailPrice ? 'product' : 'total');
+    if (!isYou) h += '<div class="form" style="margin-bottom:10px"><label>Name<input data-f="name" value="' + esc(n.name) + '"></label>' +
+      '<label>Package<select data-f="type">' + Object.keys(E.PKG).map(function (k) { return '<option value="' + k + '"' + (n.type === k ? ' selected' : '') + '>' + esc(E.PKG[k].label.replace(' (no autoship)', '')) + '</option>'; }).join('') + '</select></label></div>' +
+      '<div class="sub" style="margin:4px 0 6px">Personal sales</div>';
+    var hasTot = (n.manualPts || 0) > 0 || (n.retailPrice || 0) > 0, cnt = n.lines.length;
+    h += '<div class="tabs"><button class="tab' + (tab === 'total' ? ' on' : '') + '" data-act="stab" data-v="total">Total' + (hasTot ? '<span class="bd">' + E.fmtPts(n.manualPts || 0) + ' P</span>' : '') + '</button>' +
+      '<button class="tab' + (tab === 'product' ? ' on' : '') + '" data-act="stab" data-v="product">By product' + (cnt ? '<span class="bd">' + cnt + '</span>' : '') + '</button></div>';
+    if (tab === 'total') {
+      h += '<div class="tot"><label>Points<input type="number" min="0" step="1" data-f="manualPts" value="' + (n.manualPts || 0) + '"></label>' +
+        '<label>RM<input type="number" min="0" step="0.01" data-f="retailPrice" value="' + (n.retailPrice || 0) + '"></label></div>';
+    } else {
+      var cat = S.salesCat[id] || 'All';
+      h += '<div class="chips2">' + CATS.map(function (c) { return '<button class="chip2' + (c === cat ? ' on' : '') + '" data-act="scat" data-v="' + esc(c) + '">' + esc(c === 'Single products' ? 'Single' : c) + '</button>'; }).join('') + '</div>' +
+        '<div class="pick"><input class="search" data-lf="search" autocomplete="off" placeholder="Search product name or code"><div class="plist"></div></div><div class="items">';
+      n.lines.forEach(function (l, i) {
+        var hit = findProd(l.code), po = hit && E.POINTS_ONLY[hit.code], q = +l.qty || 0;
+        h += '<div class="it" data-line="' + i + '"><div class="top"><span class="nmx">' + esc(l.name || l.code || 'Item') + '</span><button class="x" data-act="delLine" title="Remove">×</button></div>' +
+          (hit ? '' : '<div class="cust"><label>Points each<input type="number" min="0" data-lf="ptsEach" value="' + (l.ptsEach || 0) + '"></label><label>RM each<input type="number" min="0" step="0.01" data-lf="rpEach" value="' + (l.rpEach || 0) + '"></label></div>') +
+          '<div class="bot"><span class="stepper"><button class="btn" data-act="qty" data-v="-1">−</button><input type="number" min="0" data-lf="qty" value="' + q + '"><button class="btn" data-act="qty" data-v="1">+</button></span>' +
+          '<span>' + (po ? '<span class="tag2">Points only</span> ' : '') + '<b>' + E.fmtPts(q * (+l.ptsEach || 0)) + ' P</b></span></div></div>';
+      });
+      h += '</div>';
+    }
+    var f = S.info && S.info[id];
+    if (f) h += '<div class="sumline">Personal total: <b>' + E.fmtPts(f.pts) + ' P</b> · ' + E.fmtRM(f.rp) + ' <span title="Package + Total + By product">incl. package</span></div>';
+    box.innerHTML = h;
+  }
+  function editorNode(t) { var w = t.closest('[data-node]'); return w ? w.getAttribute('data-node') : null; }
+  function onEdit(e) {
+    var t = e.target, id = editorNode(t); if (!id) return;
+    var n = S.tree.nodes[id], f = t.getAttribute('data-f'), lf = t.getAttribute('data-lf');
+    if (f) {
+      if (f === 'name') { n.name = t.value; refresh(e.type === 'input' ? 'typing' : undefined); return; }
+      else if (f === 'type') n.type = t.value;
+      else n[f] = Math.max(0, parseFloat(t.value) || 0);
+      refresh(e.type === 'input' ? 'typing' : undefined);
+      if (e.type === 'change' && f !== 'name') renderEditor(t.closest('[data-node]'), id);
+    } else if (lf) {
+      if (lf === 'search') { if (e.type === 'input') showList(t); return; }
+      var l = n.lines[+t.closest('[data-line]').getAttribute('data-line')];
+      l[lf] = Math.max(0, parseFloat(t.value) || 0); refresh(e.type === 'input' ? 'typing' : undefined);
+      if (e.type === 'change') renderEditor(t.closest('[data-node]'), id);
+    }
+  }
+  document.addEventListener('input', onEdit);
+  document.addEventListener('change', onEdit);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var a = b.getAttribute('data-act'), id = editorNode(b) || S.sel, n = S.tree.nodes[id];
+    if (a === 'stab') { S.salesTab[id] = b.getAttribute('data-v'); renderEditor(b.closest('[data-node]'), id); }
+    else if (a === 'scat') { var bx = b.closest('[data-node]'); S.salesCat[id] = b.getAttribute('data-v'); renderEditor(bx, id); var si = bx.querySelector('[data-lf="search"]'); if (si) si.focus(); }
+    else if (a === 'qty') { var ln = n.lines[+b.closest('[data-line]').getAttribute('data-line')]; ln.qty = Math.max(0, (+ln.qty || 0) + (+b.getAttribute('data-v'))); refresh(); renderEditor(b.closest('[data-node]'), id); }
+    else if (a === 'delLine') { n.lines.splice(+b.closest('[data-line]').getAttribute('data-line'), 1); refresh(); renderEditor(b.closest('[data-node]'), id); }
+    else if (a === 'closeSel') select('you');
+    else if (a === 'openSel') { S.panelOpen = true; renderSelPanel(); renderSelBar(); }
+    else if (a === 'hideSel') { S.panelOpen = false; renderSelPanel(); }
+    else if (a === 'viewBd') openBreakdown(S.sel);
+    else if (a === 'delNode') {
+      var sid = S.sel, p = S.tree.nodes[sid].parent;
+      askConfirm('Remove ' + nm(sid) + '?', 'This removes ' + nm(sid) + ' and every TP in their downline.', function () { E.removeNode(S.tree, sid); S.sel = p; refresh(); renderSelPanel(); });
+    }
+  });
+
+  // ---------- step 3 ----------
+  function downlineByRank() {
+    var c = {}; Object.keys(S.info).forEach(function (id) { if (id !== 'you') { var r = S.info[id].rank; c[r] = (c[r] || 0) + 1; } }); return c;
+  }
+  function renderSummary() {
+    var f = S.info.you, r = S.res.rank, c = downlineByRank(), n = f.count - 1;
+    var chips = E.RANKS.filter(function (k) { return c[k]; }).map(function (k) { return '<span class="chip" title="' + esc(E.RANK_NAMES[k]) + '">' + rankDot(k) + c[k].toLocaleString('en-US') + '</span>'; }).join('');
+    $('rankHead').innerHTML = '<div class="big" style="background:' + RANK_COLORS[r] + ';color:' + (WHITE_TEXT[r] ? '#fff' : '#1d2b45') + '">' + r + '</div><div><div class="k">Current rank</div><h2>' + esc(E.RANK_NAMES[r]) + '</h2></div>';
+    $('summaryCard').innerHTML =
+      '<div class="stats">' +
+      '<div class="stat"><div class="l">Personal sales</div><div class="v">' + E.fmtPts(f.pts) + ' P</div><div class="hint" style="margin:0">' + E.fmtRM(f.rp) + '</div></div>' +
+      '<div class="stat"><div class="l">Structure</div><div class="v">' + E.fmtPts(f.subVol) + ' P</div></div>' +
+      '</div>' +
+      '<div class="dlhead"><span class="sub">Downline</span><b>' + n.toLocaleString('en-US') + ' TP' + (n === 1 ? '' : 's') + '</b></div>' +
+      '<div class="chips">' + (chips || '<span class="hint" style="margin:0">No TPs yet — build your team in step 2.</span>') + '</div>';
+  }
+  function isCalc(d) { return typeof d === 'string' && d.indexOf('=') >= 0; }
+  function itemsHTML(res) {
+    var star = res.rankIdx >= E.RI.VP;
+    return res.items.map(function (it) {
+      var zero = it.rm < 0.005;
+      return '<details class="item' + (zero ? ' zero' : '') + '"' + (zero ? '' : ' open') + '><summary><span class="lbl"><span class="sw" style="background:' + (zero ? '#e3ebf7' : (ITEM_COLORS[it.key] === '#ffffff' ? '#cfe0fb' : ITEM_COLORS[it.key])) + '"></span>' + esc(it.label) + (it.star && star ? ' *' : '') +
+        (it.oneTime ? '<span class="tag">one-time</span>' : '') + '' + '</span><span class="amt">' + E.fmtRM(it.rm) + '</span></summary>' + [].concat(it.sub || []).map(function (t) { return '<div class="isub">' + esc(t) + '</div>'; }).join('') + '<ul>' +
+        it.details.filter(isCalc).map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' +
+        it.details.filter(function (d) { return !isCalc(d); }).map(function (d) { var t = typeof d === 'string' ? d : d.t; return '<div class="rmk">' + esc(t) + (d.verify ? '<span class="verify">VERIFY</span>' : '') + '</div>'; }).join('') + '</details>';
+    }).join('');
+  }
+  function otOn(it) { return S.ot[it.key] !== false; }
+  function shownTotal(res) { var t = res.monthly; res.items.forEach(function (i) { if (i.oneTime && otOn(i)) t += i.rm; }); return t; }
+  function bonusHTML(res) {
+    var tot = shownTotal(res), ots = res.items.filter(function (i) { return i.oneTime && i.rm > 0; });
+    var bars = tot > 0 ? res.items.filter(function (i) { return i.rm > 0 && (!i.oneTime || otOn(i)); }).map(function (i) { return '<span title="' + esc(i.label) + '" style="width:' + (i.rm / tot * 100) + '%;background:' + ITEM_COLORS[i.key] + '"></span>'; }).join('') : '';
+    return '<div class="l">Estimated bonus this month</div><div class="v" id="bonusTotal">' + E.fmtRM(tot) + '</div>' +
+      (ots.length ? '<div class="otl">One-time bonus — tap to add or remove</div><div class="ots">' + ots.map(function (i) {
+        return '<button class="otb' + (otOn(i) ? ' on' : '') + '" data-ot="' + i.key + '" aria-pressed="' + otOn(i) + '"><span class="ck">' + (otOn(i) ? '✓' : '+') + '</span>' + esc(i.label) + ' <b>' + E.fmtRM(i.rm) + '</b></button>';
+      }).join('') + '</div>' : '') +
+      '<div class="bars">' + bars + '</div>';
+  }
+  function confirmedHTML(res) {
+    return res.rankIdx >= E.RI.VP ? '<div class="note">* From VP upward a rank must be achieved twice (confirmed) before it is paid at that rank. This estimate assumes your rank is already confirmed. <span class="verify">VERIFY</span> royalty levels 5 and 6 may be paid only after confirmation.</div>' : '';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ot]'); if (!b) return;
+    var k = b.getAttribute('data-ot'); S.ot[k] = S.ot[k] === false; renderBonus();
+    if ($('bdModal').classList.contains('open') && S.bdId) openBreakdown(S.bdId);
+  });
+  function renderBonus() {
+    $('bonusCard').innerHTML = bonusHTML(S.res);
+    $('breakdownCard').innerHTML = itemsHTML(S.res);
+    $('confirmedNote').innerHTML = confirmedHTML(S.res);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-opt]'), function (el) {
+    el.addEventListener('change', function () { S.toggles[el.getAttribute('data-opt')] = el.checked; refresh(); });
+  });
+  function prog(label, have, need, fmt, isPts) {
+    var pct = Math.min(100, need ? have / need * 100 : 100), done = have >= need;
+    var left = done ? 'Done' : isPts ? E.fmtPts(need - have) + ' P needed' : (need - have).toLocaleString('en-US') + ' more needed';
+    return '<div class="prog' + (done ? ' done' : '') + '"><div class="pl"><span>' + label + '</span><span>' + (done ? '✓ ' : '') + fmt(have) + ' / ' + fmt(need) + (isPts ? ' P' : '') + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="need">' + left + '</div></div>';
+  }
+  function renderGoal() {
+    var g = E.nextGoal(S.info.you), el = $('goalCard'), cnt = function (v) { return v.toLocaleString('en-US'); };
+    if (!g) { el.innerHTML = '<div class="gt"><span class="chip" style="padding:0;border:0">' + rankDot('CL', 34) + '</span>You are at the top: ' + esc(E.RANK_NAMES.CL) + '.</div>'; return; }
+    var h = '<div class="gt"><span class="chip" style="padding:0;border:0">' + rankDot(g.rank, 34) + '</span>Next: ' + esc(E.RANK_NAMES[g.rank]) + '</div>';
+    if (g.manager) {
+      h += '<p class="hint">Reach <b>any one</b> of these 4 options:</p>';
+      g.paths.forEach(function (p) { h += prog(p.label, p.have, p.need, p.pts ? E.fmtPts : cnt, p.pts); });
+      if (!S.info.you.active) h += '<div class="note">Options 2–4 need <b>Personal Autoship</b> (100 P or more this month).</div>';
+    } else {
+      h += prog('Points', g.vol, g.needVol, E.fmtPts, true);
+      h += prog('⩾ ' + g.needLegs + ' (' + g.legRank + ')', g.legs, g.needLegs, cnt);
+      var now = S.info.you.tmbPct, nxt = E.TMB_PCT[g.rank], plus = { VP: 1, EVP: 1, P: 1, SP: 1 }[g.rank];
+      h += '<p class="hint">At ' + g.rank + ' your Top Management Bonus rate goes from ' + now + '% to <b>' + nxt + '%</b>' + (plus ? ' (' + (nxt + 0.5) + '% with 4+ legs)' : '') +
+        (g.rank === 'IMM' ? ', and Royalties up to 5 levels' : g.rank === 'VP' ? ', and Royalties up to 6 levels' : '') + '.</p>';
+    }
+    el.innerHTML = h;
+  }
+
+  // ---------- modals ----------
+  var pendingConfirm = null;
+  function askConfirm(title, text, cb) { $('confirmTitle').textContent = title; $('confirmText').textContent = text; pendingConfirm = cb; $('confirmModal').classList.add('open'); }
+  $('confirmOk').addEventListener('click', function () { var cb = pendingConfirm; pendingConfirm = null; $('confirmModal').classList.remove('open'); if (cb) cb(); });
+  $('confirmCancel').addEventListener('click', function () { pendingConfirm = null; $('confirmModal').classList.remove('open'); });
+  $('bdClose').addEventListener('click', function () { $('bdModal').classList.remove('open'); });
+  function openBreakdown(id) {
+    S.bdId = id;
+    var res = E.computeIncome(S.tree, S.info, id, { toggles: S.toggles });
+    $('bdTitle').textContent = 'Income breakdown — ' + nm(id) + ' (' + E.RANK_NAMES[res.rank] + ')';
+    $('bdBody').innerHTML = '<div class="bonus">' + bonusHTML(res) + '</div><div class="card" style="margin-top:12px">' + itemsHTML(res) + '</div>' + confirmedHTML(res) +
+      '<p class="hint">Recalculated as if ' + esc(nm(id)) + ' were the top of the tree, using only their own downline.</p>';
+    $('bdModal').classList.add('open');
+  }
+
+  // ---------- guided tour ----------
+  var TOUR = [
+    { el: '#step1', k: 'Step 1', t: 'Your current month', p: 'Select autoship or Quick Start Set, or add your own personal sales.' },
+    { el: '#step2', k: 'Step 2', t: 'My Team', p: 'Duplicate by levels, or add TPs one by one. Tap a TP in the tree to add under them.' },
+    { el: '#treeArea', k: 'Step 3', t: 'Click any TP to edit them', p: 'See their rank, edit their name, or view their income.' },
+    { el: '#rankHead', k: 'Step 4', t: 'Your current rank', p: 'Detected automatically from your sales and your team.' },
+    { el: '#bonusCard', k: 'Step 5', t: 'Estimated bonus for this month', p: 'Tap to add or remove one-time bonuses. Below, see each bonus in detail and switch on optional bonuses.' },
+    { el: '#goalCard', k: 'Step 6', t: 'Next qualification', p: 'Progress bars show how close you are to your next rank and what it unlocks.' }
+  ];
+  var tourI = 0;
+  function tourShow(i) {
+    tourI = i; var s = TOUR[i], spot = $('tourSpot'), tip = $('tourTip');
+    $('tourK').textContent = s.k + ' of ' + TOUR.length; $('tourTitle').textContent = s.t; $('tourText').textContent = s.p;
+    $('tourDots').innerHTML = TOUR.map(function (_, j) { return '<i' + (j === i ? ' class="on"' : '') + '></i>'; }).join('');
+    $('tourBack').style.visibility = i ? 'visible' : 'hidden';
+    $('tourNext').textContent = i === TOUR.length - 1 ? 'Start building' : 'Next';
+    var vw = window.innerWidth || 1200, vh = window.innerHeight || 800;
+    var target = s.el && document.querySelector(s.el);
+    if (target && target.scrollIntoView) try { target.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    var r = target && target.getBoundingClientRect ? target.getBoundingClientRect() : null;
+    if (!r || !r.width) {
+      spot.style.cssText = 'left:' + vw / 2 + 'px;top:' + vh / 2 + 'px;width:0;height:0;border-width:0';
+      tip.style.left = (vw / 2 - 160) + 'px'; tip.style.top = (vh / 2 - 110) + 'px'; return;
+    }
+    var p = 6;
+    spot.style.cssText = 'left:' + (r.left - p) + 'px;top:' + (r.top - p) + 'px;width:' + (r.width + p * 2) + 'px;height:' + (r.height + p * 2) + 'px';
+    var tx, ty;
+    if (r.right + 340 < vw) { tx = r.right + 18; ty = r.top; }
+    else if (r.left - 340 > 0) { tx = r.left - 338; ty = r.top; }
+    else { tx = r.left + r.width / 2 - 160; ty = r.top + 40; }
+    tip.style.left = Math.max(12, Math.min(vw - 332, tx)) + 'px';
+    tip.style.top = Math.max(12, Math.min(vh - 230, ty)) + 'px';
+  }
+  function tourOpen() { $('tour').classList.add('open'); tourShow(0); }
+  function tourClose() { $('tour').classList.remove('open'); try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
+  $('tourBtn').addEventListener('click', tourOpen);
+  $('tourSkip').addEventListener('click', tourClose);
+  $('tourBack').addEventListener('click', function () { tourShow(Math.max(0, tourI - 1)); });
+  $('tourNext').addEventListener('click', function () { if (tourI >= TOUR.length - 1) tourClose(); else tourShow(tourI + 1); });
+  window.addEventListener('resize', function () { if ($('tour').classList.contains('open')) tourShow(tourI); });
+
+  window.__sim = { S: S, refresh: refresh, select: select, tourOpen: tourOpen, H: H, recordNow: recordNow };
+  refresh(); recordNow(); renderEditor($('youEditor'), 'you');
+  var seen = false; try { seen = localStorage.getItem('fitlineSimTourDone') === '1'; } catch (e) {}
+  $('askTour').addEventListener('click', function () { $('tourAsk').classList.remove('open'); tourOpen(); });
+  $('askSkip').addEventListener('click', function () { $('tourAsk').classList.remove('open'); tourClose(); });
+  if (!seen) setTimeout(function () { $('tourAsk').classList.add('open'); }, 300);
+})();
+</script>
+</body>
+</html>
