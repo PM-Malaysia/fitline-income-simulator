@@ -18,7 +18,7 @@ body{font-family:Nunito,"Segoe UI",system-ui,sans-serif;color:var(--ink);backgro
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .app{display:grid;grid-template-rows:56px 1fr;height:100vh}
-.mbar,.mnav,.tourBtn .ts,#tourBtn .ts{display:none}
+.mbar,.mnav,.tourBtn .ts,#tourBtn .ts,.backbtn{display:none}
 .topbar{display:flex;align-items:center;gap:14px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
 .brand{font-weight:900;font-size:17px}
 .brand span{color:var(--accent)}
@@ -234,15 +234,16 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
 .modal .box.wide{max-width:560px;max-height:86vh;overflow:auto}
 .modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .modal h4{margin:0 0 8px;font-size:16px;font-weight:900}
-.tour{position:fixed;inset:0;z-index:60;display:none}
+.tour{position:fixed;inset:0;z-index:60;display:none;pointer-events:none}
 .tour.open{display:block}
 .tour .shade{position:fixed;inset:0;background:rgba(20,35,60,.5)}
 .tour .spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,35,60,.5);border:3px solid #fff;transition:all .25s ease;pointer-events:none}
-.tour .tip{position:fixed;width:320px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 18px 50px rgba(20,35,60,.3);transition:all .25s ease}
+.tour .tip{pointer-events:auto;position:fixed;width:320px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 18px 50px rgba(20,35,60,.3);transition:all .25s ease}
 .tour .tip .k{font-size:11px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:.8px}
 .tour .tip h4{margin:4px 0 6px;font-size:16px;font-weight:900}
 .tour .tip p{margin:0;font-size:13px;color:#43536d;line-height:1.5}
 .tour .tip .acts{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.tour .tip .try{font-size:11.5px;color:var(--muted);margin-top:8px}
 .tour .dots{display:flex;gap:4px}
 .tour .dots i{width:7px;height:7px;border-radius:50%;background:#d3def0}
 .tour .dots i.on{background:var(--accent)}
@@ -256,6 +257,8 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
   .badge{display:none}
   #tourBtn .tl{display:none}
   #tourBtn .ts{display:inline}
+  body.can-back .backbtn{display:inline-block;padding:5px 9px}
+  body.can-back .brand{font-size:13.5px}
   .mbar{display:flex;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#2f6fd6,#4f9cf0);color:#fff;padding:7px 12px;font-weight:800;font-size:13px;text-align:left}
   .mbar i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:8.5px;font-weight:900;border:2px solid #fff;flex:none}
   .mbar .rk{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;opacity:.95}
@@ -292,8 +295,9 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
 <body data-view="setup">
 <div class="app">
   <header class="topbar">
+    <button class="btn backbtn" id="backBtn" aria-label="Back">‹ Back</button>
     <div class="brand">FitLine <span>Income Simulator</span></div>
-    <div class="badge" id="versionBadge">v1.24 · 16 Dec 2026</div>
+    <div class="badge" id="versionBadge">v1.25 · 16 Dec 2026</div>
     <div class="spacer"></div>
     <button class="btn" id="tourBtn">▶ <span class="tl">Take the tour</span><span class="ts">Tour</span></button>
   </header>
@@ -421,6 +425,7 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
     <div class="k" id="tourK"></div>
     <h4 id="tourTitle"></h4>
     <p id="tourText"></p>
+    <p class="try">You can try it while the tour is open.</p>
     <div class="acts"><div class="dots" id="tourDots"></div><div style="display:flex;gap:6px"><button class="btn ghost" id="tourSkip">Skip</button><button class="btn" id="tourBack">Back</button><button class="btn primary" id="tourNext">Next</button></div></div>
   </div>
 </div>
@@ -755,6 +760,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
   var RANK_COLORS = { TP: '#c2dcff', M: '#7fb3f5', SM: '#6dd3c0', MM: '#8fd18a', IMM: '#f2c766', VP: '#f29e6d', EVP: '#ef7b8f', P: '#c88ee8', SP: '#9b8cf0', GP: '#e0b84a', PP: '#b8c4d6', CL: '#2f4f8f' };
   var WHITE_TEXT = { CL: true };
   var ITEM_COLORS = { roy: '#ffd36e', tmb: '#7ef0c9', fl: '#ffffff', rebate: '#c9b6ff', tr: '#ffb199', sponsor: '#9ad8ff', onboarding: '#ffa8c8', car: '#ffe9a8', pension: '#d0f0ff', fab: '#ffc2e0' };
+  var PKG_FILL = { as3: '#3fc1a5', as6: '#2f6fd6', qs: '#f06fa6' };  // FLC tag colour = package colour
   var PKG_DOT = { tp: ['var(--tp)', 'TP', ''], as3: ['var(--as3)', '3M', '#fff'], as6: ['var(--as6)', '6M', '#fff'], qs: ['var(--qs)', 'QS', '#fff'] };
   // Price list 2026, effective 1 Nov 2026, West Malaysia (single products) + 5+1 / BA Set / Action Pack sheet.
   // BA Sets and Action Packs have no retail price in the sheet (rp: null) — RM is typed per line.
@@ -1007,13 +1013,13 @@ if (typeof module !== 'undefined') module.exports = Engine;
       }
       var rank = id === 'you' ? S.res.rank : f.rank, fill = RANK_COLORS[rank], tc = WHITE_TEXT[rank] ? '#fff' : '#1d2b45';
       var g = '<g class="node' + (id === S.sel ? ' sel' : '') + '" data-id="' + id + '" transform="translate(' + x + ',' + y + ')">' +
-        '<title>' + esc(nm(id)) + ' — ' + esc(E.RANK_NAMES[rank]) + ' — ' + E.fmtPts(f.pts) + ' points' + (f.flc ? (f.active ? ' — active FLC' : ' — FLC, not active') : '') + '</title>' +
+        '<title>' + esc(nm(id)) + ' — ' + esc(E.RANK_NAMES[rank]) + ' — ' + E.fmtPts(f.pts) + ' points' + ' — ' + esc(E.PKG[n.type].label.replace(' (no autoship)', '')) + (f.flc ? (f.active ? ', active FLC' : ', FLC not active') : '') + '</title>' +
         '<circle class="c" r="23" fill="' + fill + '"' + (id === 'you' && S.res.manual ? ' stroke-dasharray="4 3"' : '') + '/>' +
         '<text class="rk" y="4.5" fill="' + tc + '">' + rank + '</text>';
       var lb = label(id), oy = 27;
       if (lb) { g += '<text class="nmt" y="38">' + esc(lb) + '</text>'; oy = 43; }
       var ty = oy + 11;
-      if (f.flc) { g += '<rect x="-14" y="' + oy + '" width="28" height="13" rx="6.5" fill="' + (f.active ? '#2a9d6f' : '#9aa8bd') + '"/><text x="0" y="' + (oy + 9.5) + '" style="font-size:8.5px;font-weight:900" fill="#fff">FLC</text>'; ty = oy + 26; }
+      if (f.flc) { g += '<rect x="-14" y="' + oy + '" width="28" height="13" rx="6.5" fill="' + (f.active ? (PKG_FILL[n.type] || '#2a9d6f') : '#9aa8bd') + '"/><text x="0" y="' + (oy + 9.5) + '" style="font-size:8.5px;font-weight:900" fill="#fff">FLC</text>'; ty = oy + 26; }
       g += '<text class="pt" y="' + ty + '">' + E.fmtPts(f.pts) + ' P</text>';
       if (id === 'you') g += '<text class="you" y="-31">YOU</text>';
       if (p.hidden) g += '<text class="more" y="' + (ty + 13) + '">+' + p.hidden.toLocaleString('en-US') + ' more</text>';
@@ -1068,14 +1074,14 @@ if (typeof module !== 'undefined') module.exports = Engine;
   // ---------- selected person panel ----------
   function select(id) {
     if (!S.tree.nodes[id]) id = 'you';
-    if (id !== S.sel) { S.panelOpen = false; S.lvMode = 'add'; }
+    if (id !== S.sel) { if (S.panelOpen) popLayer(); S.panelOpen = false; S.lvMode = 'add'; }
     S.sel = id; renderTree(); renderTarget(); renderDupStat(); renderClearBtn(); renderSelBar(); renderSelPanel();
   }
   function renderSelBar() {
     var b = $('selBar'), id = S.sel, f = S.info[id];
     if (id === 'you' || !f || S.panelOpen) { b.classList.remove('open'); return; }
     b.innerHTML = '<span class="who">' + rankDot(f.rank) + esc(nm(id)) + ' · ' + E.fmtPts(f.pts) + ' P</span>' +
-      '<button class="btn mob" data-act="addUnder">+ Add TPs</button><button class="btn" data-act="openSel">Edit details</button><button class="btn" data-act="viewBd">View income</button>' +
+      '<button class="btn mob" data-act="addUnder">+ Add TPs</button><button class="btn" data-act="openSel">Edit details</button><button class="btn" data-act="viewBd">View income</button><button class="btn" data-act="viewGoal">Next qualification</button>' +
       '<button class="x" data-act="closeSel" title="Deselect" style="color:var(--muted)">×</button>';
     b.classList.add('open');
   }
@@ -1086,7 +1092,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
     p.innerHTML = '<h4><span>' + esc(nm(id)) + '</span><button class="x" data-act="hideSel" title="Close" style="color:var(--muted)">×</button></h4>' +
       '<div class="why" id="selSummary"></div>' +
       '<div data-node="' + id + '" id="selEditor"></div>' +
-      '<div class="row2"><button class="btn primary" data-act="viewBd">View this TP\'s income breakdown</button><button class="btn danger" data-act="delNode">Remove TP</button></div>';
+      '<div class="row2"><button class="btn primary" data-act="viewBd">View this TP\'s income breakdown</button><button class="btn" data-act="viewGoal">Next qualification</button><button class="btn danger" data-act="delNode">Remove TP</button></div>';
     p.classList.add('open');
     renderEditor($('selEditor'), id);
     renderSelSummary();
@@ -1193,9 +1199,10 @@ if (typeof module !== 'undefined') module.exports = Engine;
     else if (a === 'delLine') { n.lines.splice(+b.closest('[data-line]').getAttribute('data-line'), 1); refresh(); renderEditor(b.closest('[data-node]'), id); }
     else if (a === 'closeSel') select('you');
     else if (a === 'addUnder') { setTeamTab('one'); setView('setup'); try { $('step2').scrollIntoView({ block: 'start' }); } catch (e2) {} }
-    else if (a === 'openSel') { S.panelOpen = true; renderSelPanel(); renderSelBar(); }
-    else if (a === 'hideSel') { S.panelOpen = false; renderSelPanel(); }
+    else if (a === 'openSel') { pushLayer(); S.panelOpen = true; renderSelPanel(); renderSelBar(); }
+    else if (a === 'hideSel') { S.panelOpen = false; renderSelPanel(); popLayer(); }
     else if (a === 'viewBd') openBreakdown(S.sel);
+    else if (a === 'viewGoal') openGoal(S.sel);
     else if (a === 'delNode') {
       var sid = S.sel, p = S.tree.nodes[sid].parent;
       askConfirm('Remove ' + nm(sid) + '?', 'This removes ' + nm(sid) + ' and every TP in their downline.', function () { E.removeNode(S.tree, sid); S.sel = p; refresh(); renderSelPanel(); });
@@ -1261,37 +1268,45 @@ if (typeof module !== 'undefined') module.exports = Engine;
     var left = done ? 'Done' : isPts ? E.fmtPts(need - have) + ' P needed' : (need - have).toLocaleString('en-US') + ' more needed';
     return '<div class="prog' + (done ? ' done' : '') + '"><div class="pl"><span>' + label + '</span><span>' + (done ? '✓ ' : '') + fmt(have) + ' / ' + fmt(need) + (isPts ? ' P' : '') + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="need">' + left + '</div></div>';
   }
-  function renderGoal() {
-    var g = E.nextGoal(S.info.you), el = $('goalCard'), cnt = function (v) { return v.toLocaleString('en-US'); };
-    if (!g) { el.innerHTML = '<div class="gt"><span class="chip" style="padding:0;border:0">' + rankDot('CL', 34) + '</span>You are at the top: ' + esc(E.RANK_NAMES.CL) + '.</div>'; return; }
+  function goalHTML(f, isYou) {
+    var g = E.nextGoal(f), cnt = function (v) { return v.toLocaleString('en-US'); }, your = isYou ? 'your' : 'their';
+    if (!g) return '<div class="gt"><span class="chip" style="padding:0;border:0">' + rankDot('CL', 34) + '</span>' + (isYou ? 'You are' : 'Already') + ' at the top: ' + esc(E.RANK_NAMES.CL) + '.</div>';
     var h = '<div class="gt"><span class="chip" style="padding:0;border:0">' + rankDot(g.rank, 34) + '</span>Next: ' + esc(E.RANK_NAMES[g.rank]) + '</div>';
     if (g.manager) {
       h += '<p class="hint">Reach <b>any one</b> of these 4 options:</p>';
       g.paths.forEach(function (p) { h += prog(p.label, p.have, p.need, p.pts ? E.fmtPts : cnt, p.pts); });
-      if (!S.info.you.active) h += '<div class="note">Options 2–4 need <b>Personal Autoship</b> (100 P or more this month).</div>';
+      if (!f.active) h += '<div class="note">Options 2–4 need <b>Personal Autoship</b> (100 P or more this month).</div>';
     } else {
       h += prog('Points', g.vol, g.needVol, E.fmtPts, true);
       h += prog('⩾ ' + g.needLegs + ' (' + g.legRank + ')', g.legs, g.needLegs, cnt);
-      var now = S.info.you.tmbPct, nxt = E.TMB_PCT[g.rank], plus = { VP: 1, EVP: 1, P: 1, SP: 1 }[g.rank];
-      h += '<p class="hint">At ' + g.rank + ' your Top Management Bonus rate goes from ' + now + '% to <b>' + nxt + '%</b>' + (plus ? ' (' + (nxt + 0.5) + '% with 4+ legs)' : '') +
+      var now = f.tmbPct, nxt = E.TMB_PCT[g.rank], plus = { VP: 1, EVP: 1, P: 1, SP: 1 }[g.rank];
+      h += '<p class="hint">At ' + g.rank + ' ' + your + ' Top Management Bonus rate goes from ' + now + '% to <b>' + nxt + '%</b>' + (plus ? ' (' + (nxt + 0.5) + '% with 4+ legs)' : '') +
         (g.rank === 'IMM' ? ', and Royalties up to 5 levels' : g.rank === 'VP' ? ', and Royalties up to 6 levels' : '') + '.</p>';
     }
-    el.innerHTML = h;
+    return h;
+  }
+  function renderGoal() { $('goalCard').innerHTML = goalHTML(S.info.you, true); }
+  function openGoal(id) {
+    var f = S.info[id]; S.bdId = null;
+    $('bdTitle').textContent = 'Next qualification — ' + nm(id) + ' (' + E.RANK_NAMES[f.rank] + ')';
+    $('bdBody').innerHTML = '<div class="card goal">' + goalHTML(f, false) + '</div>';
+    if (!$('bdModal').classList.contains('open')) pushLayer(); $('bdModal').classList.add('open'); backState();
   }
 
   // ---------- modals ----------
   var pendingConfirm = null;
-  function askConfirm(title, text, cb) { $('confirmTitle').textContent = title; $('confirmText').textContent = text; pendingConfirm = cb; $('confirmModal').classList.add('open'); }
-  $('confirmOk').addEventListener('click', function () { var cb = pendingConfirm; pendingConfirm = null; $('confirmModal').classList.remove('open'); if (cb) cb(); });
-  $('confirmCancel').addEventListener('click', function () { pendingConfirm = null; $('confirmModal').classList.remove('open'); });
-  $('bdClose').addEventListener('click', function () { $('bdModal').classList.remove('open'); });
+  function askConfirm(title, text, cb) { $('confirmTitle').textContent = title; $('confirmText').textContent = text; pendingConfirm = cb; $('confirmModal').classList.add('open'); pushLayer(); }
+  $('confirmOk').addEventListener('click', function () { var cb = pendingConfirm; pendingConfirm = null; $('confirmModal').classList.remove('open'); popLayer(); if (cb) cb(); });
+  $('confirmCancel').addEventListener('click', function () { pendingConfirm = null; $('confirmModal').classList.remove('open'); if (!S.inBack) popLayer(); });
+  $('bdClose').addEventListener('click', function () { $('bdModal').classList.remove('open'); popLayer(); });
   function openBreakdown(id) {
     S.bdId = id;
     var res = E.computeIncome(S.tree, S.info, id, { toggles: S.toggles });
     $('bdTitle').textContent = 'Income breakdown — ' + nm(id) + ' (' + E.RANK_NAMES[res.rank] + ')';
     $('bdBody').innerHTML = '<div class="bonus">' + bonusHTML(res) + '</div><div class="card" style="margin-top:12px">' + itemsHTML(res) + '</div>' + confirmedHTML(res) +
-      '<p class="hint">Recalculated as if ' + esc(nm(id)) + ' were the top of the tree, using only their own downline.</p>';
-    $('bdModal').classList.add('open');
+      '<p class="hint">Recalculated as if ' + esc(nm(id)) + ' were the top of the tree, using only their own downline.</p>' +
+      '<div class="sub">Next qualification</div><div class="card goal">' + goalHTML(S.info[id], id === 'you') + '</div>';
+    if (!$('bdModal').classList.contains('open')) pushLayer(); $('bdModal').classList.add('open'); backState();
   }
 
   // ---------- guided tour ----------
@@ -1310,8 +1325,12 @@ if (typeof module !== 'undefined') module.exports = Engine;
     $('tourDots').innerHTML = TOUR.map(function (_, j) { return '<i' + (j === i ? ' class="on"' : '') + '></i>'; }).join('');
     $('tourBack').style.visibility = i ? 'visible' : 'hidden';
     $('tourNext').textContent = i === TOUR.length - 1 ? 'Start building' : 'Next';
+    if (isMobile() && s.view) setView(s.view, 'silent');
+    tourPlace();
+  }
+  function tourPlace() {
+    var s = TOUR[tourI], spot = $('tourSpot'), tip = $('tourTip');
     var vw = window.innerWidth || 1200, vh = window.innerHeight || 800, mob = isMobile();
-    if (mob && s.view) setView(s.view);
     tip.style.width = mob ? (vw - 24) + 'px' : '';
     var target = s.el && document.querySelector(s.el);
     if (target && target.scrollIntoView) try { target.scrollIntoView({ block: 'nearest' }); } catch (e) {}
@@ -1336,17 +1355,27 @@ if (typeof module !== 'undefined') module.exports = Engine;
     tip.style.top = Math.max(12, Math.min(vh - 230, ty)) + 'px';
   }
   function tourOpen() { $('tour').classList.add('open'); tourShow(0); }
-  function tourClose() { $('tour').classList.remove('open'); if (isMobile()) setView('setup'); try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
+  function tourClose() { $('tour').classList.remove('open'); if (isMobile()) { setView('setup', 'silent'); S.viewStack = []; backState(); } try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
   $('tourBtn').addEventListener('click', tourOpen);
   $('tourSkip').addEventListener('click', tourClose);
   $('tourBack').addEventListener('click', function () { tourShow(Math.max(0, tourI - 1)); });
   $('tourNext').addEventListener('click', function () { if (tourI >= TOUR.length - 1) tourClose(); else tourShow(tourI + 1); });
-  window.addEventListener('resize', function () { if ($('tour').classList.contains('open')) tourShow(tourI); });
+  window.addEventListener('resize', function () { if ($('tour').classList.contains('open')) tourPlace(); });
+  // while the tour is open, the page still works: keep the highlight in place after any tap
+  document.addEventListener('click', function (e) { if ($('tour').classList.contains('open') && !e.target.closest('#tourTip')) setTimeout(tourPlace, 60); });
 
   // ---------- mobile views ----------
   function isMobile() { try { return !!(window.matchMedia && window.matchMedia('(max-width: 820px)').matches); } catch (e) { return false; } }
-  function setView(v) {
+  S.viewStack = [];
+  function curView() { return document.body.getAttribute('data-view') || 'setup'; }
+  function setView(v, mode) {  // mode: 'silent' (tour), 'back' (going back), or normal
+    var cur = curView();
+    if (mode !== 'silent' && mode !== 'back' && v !== cur) {
+      S.viewStack.push(cur);
+      try { history.pushState({ sim: true, view: v }, ''); } catch (e) {}
+    }
     document.body.setAttribute('data-view', v);
+    backState();
     Array.prototype.forEach.call(document.querySelectorAll('#mnav button'), function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
     if (v === 'tree') renderTree();
   }
@@ -1357,6 +1386,24 @@ if (typeof module !== 'undefined') module.exports = Engine;
     $('mBar').innerHTML = '<i style="background:' + RANK_COLORS[r] + ';color:' + (WHITE_TEXT[r] ? '#fff' : '#1d2b45') + '">' + r + '</i><span class="rk">' + esc(E.RANK_NAMES[r]) + '</span><b>' + E.fmtRM(shownTotal(S.res)) + '</b><span class="go">›</span>';
   }
   function afterBuild() { if (isMobile()) setView('tree'); }
+  function pushLayer() { if (isMobile()) try { history.pushState({ sim: true, layer: true }, ''); } catch (e) {} }
+  function popLayer() { if (history.state && history.state.layer) { S.skipPop = true; try { history.back(); } catch (e) { S.skipPop = false; } } }
+  function anyOpen() { return ['bdModal', 'confirmModal'].filter(function (k) { return $(k).classList.contains('open'); })[0] || (S.panelOpen ? 'panel' : null); }
+  function backState() { document.body.classList.toggle('can-back', !!(S.viewStack && S.viewStack.length) || !!anyOpen()); }
+  function goBack() {  // close what is open first, then go to the previous screen
+    var o = anyOpen();
+    if (o === 'panel') { S.panelOpen = false; renderSelPanel(); }
+    else if (o === 'confirmModal') { S.inBack = true; $('confirmCancel').click(); S.inBack = false; }
+    else if (o) { $(o).classList.remove('open'); }
+    else if (S.viewStack.length) setView(S.viewStack.pop(), 'back');
+    backState();
+  }
+  $('backBtn').addEventListener('click', function () {
+    if (history.state && history.state.sim) { try { history.back(); return; } catch (e) {} }
+    goBack();
+  });
+  window.addEventListener('popstate', function () { if (S.skipPop) { S.skipPop = false; return; } goBack(); });
+  document.addEventListener('click', function () { setTimeout(backState, 0); });
 
   window.__sim = { S: S, refresh: refresh, select: select, tourOpen: tourOpen, H: H, recordNow: recordNow, setView: setView };
   refresh(); recordNow(); renderEditor($('youEditor'), 'you');
