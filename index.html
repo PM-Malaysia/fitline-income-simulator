@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- FitLine Income Simulator · version v1.29 · 16 Dec 2026 (internal reference, not shown on screen) -->
-<meta name="app-version" content="v1.29 · 16 Dec 2026">
+<!-- FitLine Income Simulator · version v1.31 · 16 Dec 2026 (internal reference, not shown on screen) -->
+<meta name="app-version" content="v1.31 · 16 Dec 2026">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FitLine Income Simulator</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -301,9 +301,11 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
   .trunc{bottom:52px;left:8px;right:8px;font-size:11px}
   .modal .box{width:94%}
   .tour .tip{width:auto}
-  body.tour-dock .tour .spot{box-shadow:none;border:3px solid var(--accent);border-radius:12px}
   body.tour-dock .tour .tip{left:8px !important;right:8px;top:auto !important;width:auto !important;padding:0 14px 12px;box-shadow:0 -6px 24px rgba(30,60,110,.16)}
   body.tour-dock .tour .tbar{margin:0 -14px 10px}
+  .tour-hl{background-color:#e8f1ff !important;box-shadow:0 0 0 8px #e8f1ff !important;border-radius:14px;transition:background-color .3s ease,box-shadow .3s ease}
+  .center.tour-hl{box-shadow:none !important;border-radius:0}
+  .center.tour-hl .canvas{background:radial-gradient(circle,#c4d8f5 1px,transparent 1px) 0 0/22px 22px,#e8f1ff}
   body.tour-dock .tour .tarrow{display:none}
   body.tour-dock .tour .tip h4{font-size:15px;margin:7px 0 3px}
   body.tour-dock .tour .tip p{font-size:12.5px;line-height:1.4}
@@ -1363,14 +1365,11 @@ if (typeof module !== 'undefined') module.exports = Engine;
       tip.style.top = 'auto'; tip.style.left = ''; tip.style.width = '';
       tip.style.bottom = (($('mnav').offsetHeight || 56) + 6) + 'px';
       document.body.style.setProperty('--tourH', (tip.offsetHeight || 150) + 'px');
-      var tipTop = tip.getBoundingClientRect ? tip.getBoundingClientRect().top : vh - 220;
-      if (!r || !r.width) { spot.style.cssText = 'display:none'; return; }
-      var topLimit = document.querySelector('.main').getBoundingClientRect().top + 2;
-      var t = Math.max(r.top - 4, topLimit), b = Math.min(r.bottom + 4, tipTop - 6);
-      spot.style.cssText = b - t < 24 ? 'display:none' : 'left:' + (r.left + 2) + 'px;top:' + t + 'px;width:' + (r.width - 4) + 'px;height:' + (b - t) + 'px';
+      spot.style.cssText = 'display:none';  // phones: no outline; the step gets a soft tint and is scrolled into view
+      tourTint(target);
       return;
     }
-    tip.style.bottom = '';
+    tip.style.bottom = ''; tourTint(null);
     if (!r || !r.width) {
       $('tourArrow').className = 'tarrow';
       spot.style.cssText = 'left:' + vw / 2 + 'px;top:' + vh / 2 + 'px;width:0;height:0;border-width:0';
@@ -1388,8 +1387,12 @@ if (typeof module !== 'undefined') module.exports = Engine;
     if (side === 't') ar.style.left = Math.max(18, Math.min(300, r.left + r.width / 2 - tx - 6)) + 'px';
     else ar.style.top = Math.max(18, Math.min((tip.offsetHeight || 180) - 24, Math.min(r.top + 28, r.top + r.height / 2) - ty)) + 'px';
   }
+  function tourTint(el) {
+    Array.prototype.forEach.call(document.querySelectorAll('.tour-hl'), function (x) { if (x !== el) x.classList.remove('tour-hl'); });
+    if (el) el.classList.add('tour-hl');
+  }
   function tourOpen() { $('tour').classList.add('open'); tourShow(0); }
-  function tourClose() { $('tour').classList.remove('open'); document.body.classList.remove('tour-dock'); if (isMobile()) { setView('setup', 'silent'); S.viewStack = []; backState(); } try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
+  function tourClose() { $('tour').classList.remove('open'); document.body.classList.remove('tour-dock'); tourTint(null); if (isMobile()) { setView('setup', 'silent'); S.viewStack = []; backState(); } try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
   $('tourBtn').addEventListener('click', tourOpen);
   $('tourSkip').addEventListener('click', tourClose);
   $('tourBack').addEventListener('click', function () { tourShow(Math.max(0, tourI - 1)); });
