@@ -243,12 +243,6 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
 .tour .tip h4{margin:4px 0 6px;font-size:16px;font-weight:900}
 .tour .tip p{margin:0;font-size:13px;color:#43536d;line-height:1.5}
 .tour .tip .acts{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.tour .khead{display:flex;justify-content:space-between;align-items:center}
-.tour .tmin{display:none;border:0;background:var(--accent-soft);color:var(--accent);border-radius:8px;font-weight:900;font-size:14px;padding:2px 10px}
-.tour .tpill{display:none;position:fixed;right:12px;bottom:84px;pointer-events:auto;border:0;background:var(--accent);color:#fff;font-weight:900;font-size:13px;padding:9px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(47,111,214,.35)}
-.tour.mini .spot,.tour.mini .tip{display:none}
-.tour.mini .tpill{display:block}
-.tour .tip .try{font-size:11.5px;color:var(--muted);margin-top:8px}
 .tour .dots{display:flex;gap:4px}
 .tour .dots i{width:7px;height:7px;border-radius:50%;background:#d3def0}
 .tour .dots i.on{background:var(--accent)}
@@ -294,8 +288,14 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
   .trunc{bottom:52px;left:8px;right:8px;font-size:11px}
   .modal .box{width:94%}
   .tour .tip{width:auto}
-  .tour .tmin{display:inline-block}
-}
+  body.tour-dock .tour .spot{box-shadow:none;border:3px solid var(--accent);border-radius:12px}
+  body.tour-dock .tour .tip{left:8px !important;right:8px;top:auto !important;width:auto !important;padding:10px 12px;border:1px solid var(--line);box-shadow:0 -6px 24px rgba(30,60,110,.18)}
+  body.tour-dock .tour .tip h4{font-size:15px;margin:2px 0 3px}
+  body.tour-dock .tour .tip p{font-size:12.5px;line-height:1.4}
+  body.tour-dock .tour .tip .acts{margin-top:8px}
+  body.tour-dock .main > .col{padding-bottom:calc(var(--tourH, 160px) + 30px)}
+  body.tour-dock .main > .center{padding-bottom:var(--tourH, 160px)}
+  }
 </style>
 </head>
 <body data-view="setup">
@@ -303,7 +303,7 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
   <header class="topbar">
     <button class="btn backbtn" id="backBtn" aria-label="Back">‹ Back</button>
     <div class="brand">FitLine <span>Income Simulator</span></div>
-    <div class="badge" id="versionBadge">v1.26 · 16 Dec 2026</div>
+    <div class="badge" id="versionBadge">v1.27 · 16 Dec 2026</div>
     <div class="spacer"></div>
     <button class="btn" id="tourBtn">▶ <span class="tl">Take the tour</span><span class="ts">Tour</span></button>
   </header>
@@ -427,12 +427,10 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
 </div>
 <div class="tour" id="tour">
   <div class="spot" id="tourSpot"></div>
-  <button class="tpill" id="tourPill" aria-label="Show the tour">Tour <span id="tourPillN"></span> ▴</button>
   <div class="tip" id="tourTip">
-    <div class="khead"><div class="k" id="tourK"></div><button class="tmin" id="tourMin" aria-label="Shrink the tour box" title="Shrink">▾</button></div>
+    <div class="k" id="tourK"></div>
     <h4 id="tourTitle"></h4>
     <p id="tourText"></p>
-    <p class="try">You can try it while the tour is open. Scroll or tap the page to shrink this box.</p>
     <div class="acts"><div class="dots" id="tourDots"></div><div style="display:flex;gap:6px"><button class="btn ghost" id="tourSkip">Skip</button><button class="btn" id="tourBack">Back</button><button class="btn primary" id="tourNext">Next</button></div></div>
   </div>
 </div>
@@ -1327,60 +1325,59 @@ if (typeof module !== 'undefined') module.exports = Engine;
   ];
   var tourI = 0;
   function tourShow(i) {
-    tourI = i; var s = TOUR[i], spot = $('tourSpot'), tip = $('tourTip'); $('tour').classList.remove('mini'); $('tourPillN').textContent = (i + 1) + '/' + TOUR.length;
+    tourI = i; var s = TOUR[i];
     $('tourK').textContent = s.k + ' of ' + TOUR.length; $('tourTitle').textContent = s.t; $('tourText').textContent = s.p;
     $('tourDots').innerHTML = TOUR.map(function (_, j) { return '<i' + (j === i ? ' class="on"' : '') + '></i>'; }).join('');
     $('tourBack').style.visibility = i ? 'visible' : 'hidden';
     $('tourNext').textContent = i === TOUR.length - 1 ? 'Start building' : 'Next';
     if (isMobile() && s.view) setView(s.view, 'silent');
     tourPlace();
+    var target = s.el && document.querySelector(s.el);   // bring the step into view once, when the step opens
+    if (target && target.scrollIntoView) try { target.scrollIntoView({ block: isMobile() ? 'start' : 'nearest' }); } catch (e) {}
+    tourPlace();
   }
   function tourPlace() {
-    var s = TOUR[tourI], spot = $('tourSpot'), tip = $('tourTip');
-    var vw = window.innerWidth || 1200, vh = window.innerHeight || 800, mob = isMobile();
-    tip.style.width = mob ? (vw - 24) + 'px' : '';
+    var s = TOUR[tourI], spot = $('tourSpot'), tip = $('tourTip'), open = $('tour').classList.contains('open');
+    var vw = window.innerWidth || 1200, vh = window.innerHeight || 800, mob = isMobile() && open;
+    document.body.classList.toggle('tour-dock', mob);
     var target = s.el && document.querySelector(s.el);
-    if (target && target.scrollIntoView) try { target.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     var r = target && target.getBoundingClientRect ? target.getBoundingClientRect() : null;
+    if (mob) {
+      // phones: the box is docked just above the bottom menu; the page keeps room to scroll everything above it
+      tip.style.top = 'auto'; tip.style.left = ''; tip.style.width = '';
+      tip.style.bottom = (($('mnav').offsetHeight || 56) + 6) + 'px';
+      document.body.style.setProperty('--tourH', (tip.offsetHeight || 150) + 'px');
+      var tipTop = tip.getBoundingClientRect ? tip.getBoundingClientRect().top : vh - 220;
+      if (!r || !r.width) { spot.style.cssText = 'display:none'; return; }
+      var topLimit = document.querySelector('.main').getBoundingClientRect().top + 2;
+      var t = Math.max(r.top - 4, topLimit), b = Math.min(r.bottom + 4, tipTop - 6);
+      spot.style.cssText = b - t < 24 ? 'display:none' : 'left:' + (r.left + 2) + 'px;top:' + t + 'px;width:' + (r.width - 4) + 'px;height:' + (b - t) + 'px';
+      return;
+    }
+    tip.style.bottom = '';
     if (!r || !r.width) {
       spot.style.cssText = 'left:' + vw / 2 + 'px;top:' + vh / 2 + 'px;width:0;height:0;border-width:0';
       tip.style.left = (vw / 2 - 160) + 'px'; tip.style.top = (vh / 2 - 110) + 'px'; return;
     }
-    var p = 6;
+    var p = 6, tx, ty;
     spot.style.cssText = 'left:' + (r.left - p) + 'px;top:' + (r.top - p) + 'px;width:' + (r.width + p * 2) + 'px;height:' + (r.height + p * 2) + 'px';
-    var tx, ty;
-    if (mob) {
-      var th = tip.offsetHeight || 210;
-      tip.style.left = '12px';
-      tip.style.top = (r.height > vh * 0.45 ? vh - th - 76 : r.bottom + th + 24 < vh ? r.bottom + 14 : Math.max(12, r.top - th - 14)) + 'px';
-      return;
-    }
     if (r.right + 340 < vw) { tx = r.right + 18; ty = r.top; }
     else if (r.left - 340 > 0) { tx = r.left - 338; ty = r.top; }
     else { tx = r.left + r.width / 2 - 160; ty = r.top + 40; }
     tip.style.left = Math.max(12, Math.min(vw - 332, tx)) + 'px';
     tip.style.top = Math.max(12, Math.min(vh - 230, ty)) + 'px';
   }
-  function tourMini(on) { $('tour').classList.toggle('mini', !!on); $('tourPillN').textContent = (tourI + 1) + '/' + TOUR.length; if (!on) tourPlace(); }
-  function tourOpen() { $('tour').classList.add('open'); tourMini(false); tourShow(0); }
-  function tourClose() { $('tour').classList.remove('open', 'mini'); if (isMobile()) { setView('setup', 'silent'); S.viewStack = []; backState(); } try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
+  function tourOpen() { $('tour').classList.add('open'); tourShow(0); }
+  function tourClose() { $('tour').classList.remove('open'); document.body.classList.remove('tour-dock'); if (isMobile()) { setView('setup', 'silent'); S.viewStack = []; backState(); } try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
   $('tourBtn').addEventListener('click', tourOpen);
   $('tourSkip').addEventListener('click', tourClose);
   $('tourBack').addEventListener('click', function () { tourShow(Math.max(0, tourI - 1)); });
   $('tourNext').addEventListener('click', function () { if (tourI >= TOUR.length - 1) tourClose(); else tourShow(tourI + 1); });
-  $('tourMin').addEventListener('click', function () { tourMini(true); });
-  $('tourPill').addEventListener('click', function () { tourMini(false); });
-  // phones: the box gets out of the way as soon as the TP uses the page
-  function tourAuto(e) {
-    var t = $('tour');
-    if (!t.classList.contains('open') || t.classList.contains('mini') || !isMobile()) return;
-    if (e.target && e.target.closest && e.target.closest('#tourTip, #tourPill')) return;
-    tourMini(true);
-  }
-  document.addEventListener('pointerdown', tourAuto, true);
-  document.addEventListener('scroll', tourAuto, true);
   window.addEventListener('resize', function () { if ($('tour').classList.contains('open')) tourPlace(); });
-  // while the tour is open, the page still works: keep the highlight in place after any tap
+  // the page keeps working during the tour: the highlight follows taps and scrolling
+  var tourRaf = 0;
+  function tourFollow() { if (!$('tour').classList.contains('open') || tourRaf) return; tourRaf = (window.requestAnimationFrame || setTimeout)(function () { tourRaf = 0; tourPlace(); }); }
+  document.addEventListener('scroll', tourFollow, true);
   document.addEventListener('click', function (e) { if ($('tour').classList.contains('open') && !e.target.closest('#tourTip')) setTimeout(tourPlace, 60); });
 
   // ---------- mobile views ----------
