@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- FitLine Income Simulator · version v1.29 · 16 Dec 2026 (internal reference, not shown on screen) -->
+<meta name="app-version" content="v1.29 · 16 Dec 2026">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FitLine Income Simulator</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -238,14 +240,25 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
 .tour.open{display:block}
 .tour .shade{position:fixed;inset:0;background:rgba(20,35,60,.5)}
 .tour .spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(20,35,60,.5);border:3px solid #fff;transition:all .25s ease;pointer-events:none}
-.tour .tip{pointer-events:auto;position:fixed;width:320px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 18px 50px rgba(20,35,60,.3);transition:all .25s ease}
-.tour .tip .k{font-size:11px;font-weight:900;color:var(--accent);text-transform:uppercase;letter-spacing:.8px}
-.tour .tip h4{margin:4px 0 6px;font-size:16px;font-weight:900}
+.tour .tip{pointer-events:auto;position:fixed;width:320px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 16px 14px;box-shadow:0 14px 40px rgba(20,35,60,.22);transition:left .25s ease,top .25s ease}
+.tour .tbar{height:4px;background:#e3ebf7;margin:0 -16px 12px;border-radius:15px 15px 0 0;overflow:hidden;clip-path:inset(0 round 15px 15px 0 0)}
+.tour .tbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s ease}
+.tour .ttop{display:flex;justify-content:space-between;align-items:center}
+.tour .tchip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800}
+.tour .tx{border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:0 2px;font-weight:600}
+.tour .tx:hover{color:var(--ink)}
+.tour .tip h4{margin:9px 0 4px;font-size:16px;font-weight:900}
 .tour .tip p{margin:0;font-size:13px;color:#43536d;line-height:1.5}
-.tour .tip .acts{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.tour .dots{display:flex;gap:4px}
-.tour .dots i{width:7px;height:7px;border-radius:50%;background:#d3def0}
-.tour .dots i.on{background:var(--accent)}
+.tour .tip .acts{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.tour .tback{border:0;background:none;color:var(--muted);font-weight:800;font-size:13px;padding:6px 2px}
+.tour .tback:hover{color:var(--ink)}
+.tour .tnext{border:0;background:var(--accent);color:#fff;border-radius:999px;padding:8px 18px;font-weight:800;font-size:13px}
+.tour .tnext:hover{filter:brightness(1.08)}
+.tour .tnext::after{content:' ›'}
+.tour .tarrow{position:absolute;width:12px;height:12px;background:#fff;border:1px solid var(--line);transform:rotate(45deg);display:none}
+.tour .tarrow.l{display:block;left:-7px;border-right:0;border-top:0}
+.tour .tarrow.r{display:block;right:-7px;border-left:0;border-bottom:0}
+.tour .tarrow.t{display:block;top:-7px;border-right:0;border-bottom:0;background:#e3ebf7}
 
 .selbar .mob{display:none}
 /* ===== Mobile (phones and small tablets) ===== */
@@ -289,8 +302,10 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
   .modal .box{width:94%}
   .tour .tip{width:auto}
   body.tour-dock .tour .spot{box-shadow:none;border:3px solid var(--accent);border-radius:12px}
-  body.tour-dock .tour .tip{left:8px !important;right:8px;top:auto !important;width:auto !important;padding:10px 12px;border:1px solid var(--line);box-shadow:0 -6px 24px rgba(30,60,110,.18)}
-  body.tour-dock .tour .tip h4{font-size:15px;margin:2px 0 3px}
+  body.tour-dock .tour .tip{left:8px !important;right:8px;top:auto !important;width:auto !important;padding:0 14px 12px;box-shadow:0 -6px 24px rgba(30,60,110,.16)}
+  body.tour-dock .tour .tbar{margin:0 -14px 10px}
+  body.tour-dock .tour .tarrow{display:none}
+  body.tour-dock .tour .tip h4{font-size:15px;margin:7px 0 3px}
   body.tour-dock .tour .tip p{font-size:12.5px;line-height:1.4}
   body.tour-dock .tour .tip .acts{margin-top:8px}
   body.tour-dock .main > .col{padding-bottom:calc(var(--tourH, 160px) + 30px)}
@@ -303,7 +318,6 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
   <header class="topbar">
     <button class="btn backbtn" id="backBtn" aria-label="Back">‹ Back</button>
     <div class="brand">FitLine <span>Income Simulator</span></div>
-    <div class="badge" id="versionBadge">v1.27 · 16 Dec 2026</div>
     <div class="spacer"></div>
     <button class="btn" id="tourBtn">▶ <span class="tl">Take the tour</span><span class="ts">Tour</span></button>
   </header>
@@ -428,10 +442,12 @@ input[type=number],select,input[type=text],input:not([type]){padding:5px 7px;bor
 <div class="tour" id="tour">
   <div class="spot" id="tourSpot"></div>
   <div class="tip" id="tourTip">
-    <div class="k" id="tourK"></div>
+    <div class="tbar"><i id="tourBar"></i></div>
+    <div class="ttop"><span class="tchip" id="tourK"></span><button class="tx" id="tourSkip" aria-label="Skip the tour" title="Skip the tour">×</button></div>
     <h4 id="tourTitle"></h4>
     <p id="tourText"></p>
-    <div class="acts"><div class="dots" id="tourDots"></div><div style="display:flex;gap:6px"><button class="btn ghost" id="tourSkip">Skip</button><button class="btn" id="tourBack">Back</button><button class="btn primary" id="tourNext">Next</button></div></div>
+    <div class="acts"><button class="tback" id="tourBack">‹ Back</button><button class="tnext" id="tourNext">Next</button></div>
+    <span class="tarrow" id="tourArrow"></span>
   </div>
 </div>
 
@@ -1327,7 +1343,7 @@ if (typeof module !== 'undefined') module.exports = Engine;
   function tourShow(i) {
     tourI = i; var s = TOUR[i];
     $('tourK').textContent = s.k + ' of ' + TOUR.length; $('tourTitle').textContent = s.t; $('tourText').textContent = s.p;
-    $('tourDots').innerHTML = TOUR.map(function (_, j) { return '<i' + (j === i ? ' class="on"' : '') + '></i>'; }).join('');
+    $('tourBar').style.width = ((i + 1) / TOUR.length * 100) + '%';
     $('tourBack').style.visibility = i ? 'visible' : 'hidden';
     $('tourNext').textContent = i === TOUR.length - 1 ? 'Start building' : 'Next';
     if (isMobile() && s.view) setView(s.view, 'silent');
@@ -1356,16 +1372,21 @@ if (typeof module !== 'undefined') module.exports = Engine;
     }
     tip.style.bottom = '';
     if (!r || !r.width) {
+      $('tourArrow').className = 'tarrow';
       spot.style.cssText = 'left:' + vw / 2 + 'px;top:' + vh / 2 + 'px;width:0;height:0;border-width:0';
       tip.style.left = (vw / 2 - 160) + 'px'; tip.style.top = (vh / 2 - 110) + 'px'; return;
     }
-    var p = 6, tx, ty;
+    var p = 6, tx, ty, side;
     spot.style.cssText = 'left:' + (r.left - p) + 'px;top:' + (r.top - p) + 'px;width:' + (r.width + p * 2) + 'px;height:' + (r.height + p * 2) + 'px';
-    if (r.right + 340 < vw) { tx = r.right + 18; ty = r.top; }
-    else if (r.left - 340 > 0) { tx = r.left - 338; ty = r.top; }
-    else { tx = r.left + r.width / 2 - 160; ty = r.top + 40; }
-    tip.style.left = Math.max(12, Math.min(vw - 332, tx)) + 'px';
-    tip.style.top = Math.max(12, Math.min(vh - 230, ty)) + 'px';
+    if (r.right + 340 < vw) { tx = r.right + 18; ty = r.top; side = 'l'; }
+    else if (r.left - 340 > 0) { tx = r.left - 338; ty = r.top; side = 'r'; }
+    else { tx = r.left + r.width / 2 - 160; ty = r.top + 40; side = 't'; }
+    tx = Math.max(12, Math.min(vw - 332, tx)); ty = Math.max(12, Math.min(vh - 230, ty));
+    tip.style.left = tx + 'px'; tip.style.top = ty + 'px';
+    // small pointer from the box towards the highlighted step
+    var ar = $('tourArrow'); ar.className = 'tarrow ' + side; ar.style.top = ar.style.left = '';
+    if (side === 't') ar.style.left = Math.max(18, Math.min(300, r.left + r.width / 2 - tx - 6)) + 'px';
+    else ar.style.top = Math.max(18, Math.min((tip.offsetHeight || 180) - 24, Math.min(r.top + 28, r.top + r.height / 2) - ty)) + 'px';
   }
   function tourOpen() { $('tour').classList.add('open'); tourShow(0); }
   function tourClose() { $('tour').classList.remove('open'); document.body.classList.remove('tour-dock'); if (isMobile()) { setView('setup', 'silent'); S.viewStack = []; backState(); } try { localStorage.setItem('fitlineSimTourDone', '1'); } catch (e) {} }
